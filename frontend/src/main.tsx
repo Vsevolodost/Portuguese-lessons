@@ -2,6 +2,7 @@ import React from "react";
 import { createRoot } from "react-dom/client";
 import {
   BrowserRouter,
+  HashRouter,
   Routes,
   Route,
   useParams,
@@ -16,13 +17,17 @@ import { Classroom } from "./Classroom";
 import { Dashboard, Program, Dictionary, Progress, About, Page } from "./pages";
 import { Brand, PageHeading, Button } from "./components";
 const client = new QueryClient();
+const pagesBase =
+  import.meta.env.VITE_GITHUB_PAGES === "true"
+    ? import.meta.env.BASE_URL.replace(/learn\/$/, "")
+    : "/";
 function Lesson() {
   const { id } = useParams();
   return <Classroom key={id} />;
 }
 function LegacySection({ route }: { route: string }) {
   React.useEffect(() => {
-    window.location.replace("/#" + route);
+    window.location.replace(pagesBase + "#" + route);
   }, [route]);
   return <p role="status">Открываем раздел…</p>;
 }
@@ -52,7 +57,7 @@ function App() {
           {error ||
             "Войди в свой аккаунт, чтобы открыть занятия и сохранить прогресс."}
         </p>
-        <a className="button" href="/#account/login">
+        <a className="button" href={pagesBase + "#account/login"}>
           Войти в Bora
         </a>
       </main>
@@ -63,7 +68,16 @@ function App() {
       <Route path="/account" element={<LegacySection route="account" />} />
       <Route path="/brazil" element={<LegacySection route="brazil" />} />
       <Route path="/exam" element={<LegacySection route="exam" />} />
-      <Route path="/conversation/:id" element={<Conversation />} />
+      <Route
+        path="/conversation/:id"
+        element={
+          import.meta.env.VITE_GITHUB_PAGES === "true" ? (
+            <Navigate to="/program" replace />
+          ) : (
+            <Conversation />
+          )
+        }
+      />
       <Route path="/lesson/:id" element={<Lesson />} />
       <Route
         path="/"
@@ -109,14 +123,18 @@ function App() {
     </Routes>
   );
 }
+const Router =
+  import.meta.env.VITE_GITHUB_PAGES === "true" ? HashRouter : BrowserRouter;
 createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <QueryClientProvider client={client}>
-      <BrowserRouter basename="/learn">
+      <Router
+        basename={import.meta.env.VITE_GITHUB_PAGES === "true" ? "/" : "/learn"}
+      >
         <LearnerProvider>
           <App />
         </LearnerProvider>
-      </BrowserRouter>
+      </Router>
     </QueryClientProvider>
   </React.StrictMode>,
 );

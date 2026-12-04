@@ -2,7 +2,9 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 export default defineConfig({
   plugins: [react()],
-  base: "/learn/",
+  base: process.env.BORA_PAGES_BASE
+    ? process.env.BORA_PAGES_BASE + "learn/"
+    : "/learn/",
   server: {
     port: 5173,
     strictPort: true,

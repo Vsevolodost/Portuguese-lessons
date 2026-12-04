@@ -206,12 +206,14 @@ export function Classroom() {
                     Пройти пропущенные задания
                   </button>
                 )}
-                <Link
-                  className="button button-secondary"
-                  to={"/conversation/" + id}
-                >
-                  Поговорить по теме
-                </Link>
+                {import.meta.env.VITE_GITHUB_PAGES !== "true" && (
+                  <Link
+                    className="button button-secondary"
+                    to={"/conversation/" + id}
+                  >
+                    Поговорить по теме
+                  </Link>
+                )}
                 <Link className="text-link" to="/">
                   Вернуться на главную
                 </Link>

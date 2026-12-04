@@ -247,7 +247,8 @@ function Avatar({ name }: { name: string }) {
       .then((v) => {
         if (alive && v?.avatar)
           setSrc(
-            "/api/avatar?v=" + encodeURIComponent(v.avatar.updatedAt || ""),
+            v.avatar.url ||
+              "/api/avatar?v=" + encodeURIComponent(v.avatar.updatedAt || ""),
           );
       })
       .catch(() => {});

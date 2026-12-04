@@ -1,7 +1,7 @@
 (()=>{
 let identity=null,avatar=null,loading=false,busy=false,status='',name='',rerender=()=>{},generation=0;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const photoUrl=()=>'/api/avatar?v='+encodeURIComponent(avatar?.updatedAt||'');
+const photoUrl=()=>window.BoraPages?.avatarUrl()||'/api/avatar?v='+encodeURIComponent(avatar?.updatedAt||'');
 function paint(nextName=name){name=nextName;const photo=document.querySelector('#account-avatar'),fallback=document.querySelector('#account-avatar-fallback');if(!photo||!fallback)return;fallback.textContent=(name||identity||'B').trim().charAt(0).toUpperCase();fallback.hidden=!!avatar;photo.hidden=!avatar;if(avatar&&photo.getAttribute('src')!==photoUrl())photo.src=photoUrl();if(!avatar)photo.removeAttribute('src');photo.onerror=()=>{photo.hidden=true;fallback.hidden=false}}
 function refresh(){paint();if(location.hash.startsWith('#account'))rerender()}
 async function sync(account,onChange){rerender=onChange;const next=account?.ready&&account.signedIn?account.email:null;if(next===identity)return;window.BoraAvatarCrop?.cancel();const gen=++generation;identity=next;avatar=null;busy=false;loading=false;status='';paint();if(!next)return;loading=true;try{const r=await fetch('/api/avatar?meta=1',{credentials:'same-origin',cache:'no-store'}),data=await r.json();if(gen!==generation)return;if(!r.ok)throw Error(data.error||'Фото пока недоступно.');avatar=data.avatar}catch(e){if(gen===generation)status=e.message}finally{if(gen===generation){loading=false;refresh()}}}

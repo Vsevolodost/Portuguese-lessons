@@ -1,8 +1,12 @@
 # Bora — бразильский португальский
 
-Адрес GitHub Pages: https://vsevolodost.github.io/Portuguese-lessons/ . Он автоматически переводит на основной сайт Vercel. Pages публикуется из `main:/docs`; `docs/index.html` содержит только переход, без ключей и пользовательских данных. Вход, API и сохранение прогресса работают на одном домене Vercel.
+Сайт: https://vsevolodost.github.io/Portuguese-lessons/ . Полный учебный интерфейс публикуется на GitHub Pages, без перехода на Vercel. Workflow `.github/workflows/pages.yml` проверяет и собирает `main`, публикует только `outputs/github-pages`. В Settings → Pages выбран GitHub Actions, прежний `docs/index.html` больше не используется.
 
-Сайт пилота: https://portuguese-lessons.vercel.app/ . Основной учебный интерфейс — React/TypeScript в frontend/, опубликован в /learn/. Сейчас доступны 52 занятия: 24 начальных и 28 тематических. Планы A1–C2 не считаются готовыми уроками.
+Регистрация, Google OAuth с PKCE, подтверждение email, восстановление, прогресс и закрытые аватары работают через существующий Supabase. Публичный ключ не даёт административных прав: таблицы и файлы защищены RLS владельца и проверкой активной сессии. В этой версии сессия хранится только в `sessionStorage` вкладки; закрытие вкладки требует нового входа. Прогресс сохраняется в базе, а не в хранилище браузера. Это браузерная сессия Supabase, не прежняя HttpOnly cookie Vercel. `dist/pages-runtime.js` подключается только при сборке Pages; серверные ключи в сборку не входят.
+
+Основной учебный интерфейс — React/TypeScript в `frontend/`, на Pages используются адреса `learn/#/...`, которые работают при прямом открытии и обновлении. Сейчас доступны 52 занятия: 24 начальных и 28 тематических. Планы A1–C2 не считаются готовыми уроками. AI-практика и AI-разборы в выпуске Pages отключены по решению владельца; GigaChat не вызывается, его ключ не переносился в Supabase. Объяснения, упражнения и сохранённая озвучка работают без AI.
+
+Сборка Pages: `npm ci`, `npm ci --include=dev --prefix frontend`, `node scripts/build-github-pages.cjs`. Проверки адаптера: `node --test pages-runtime.test.cjs`. Изменения `main` публикуются автоматически после проверок. Настройки Supabase Site URL и Redirect URLs содержат точный адрес сайта GitHub Pages.
 
 ## Текущая учебная версия
 
@@ -13,7 +17,7 @@
 - Сессия сайта хранится в защищённой HttpOnly cookie; учебный прогресс — в Supabase. Подробности: auth-api.cjs, auth-security.cjs и миграции supabase/migrations/.
 - Gemini Live подготовлен в коде, но отключён. Оплата и API-ключ сейчас не требуются для прохождения курса.
 
-Сборка: npm ci --prefix frontend, node scripts/build-course-frontend.cjs, npm run build --prefix frontend, node scripts/package-frontend.cjs. Проверки: npm test. Vercel выполняет сборку автоматически; сгенерированный dist/learn не коммитится.
+Прежняя серверная сборка (сохраняется для разработки): npm ci --prefix frontend, node scripts/build-course-frontend.cjs, npm run build --prefix frontend, node scripts/package-frontend.cjs. Проверки: npm test. Сгенерированный dist/learn не коммитится. Основной хостинг — GitHub Pages.
 
 Ниже сохранены заметки о первоначальном интерфейсе и инфраструктуре; часть старых экранов заменена /learn/.
 
