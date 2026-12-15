@@ -17,109 +17,174 @@ import {
   evidence,
   levelNames,
   nextLesson,
+  normalize,
   state,
 } from "./domain";
 import { useLearner } from "./store";
 import type { Level } from "./types";
+import { ArrowRight, MapPin, RotateCcw } from "lucide-react";
+import stops from "./data/stops.json";
+import { practiceQueue } from "./Speaking";
 export function Dashboard() {
   const { user } = useLearner();
   if (!user) return null;
-  const next = nextLesson(user, lessons),
-    done = lessons.filter((l) => complete(user, l)).length,
+  const done = lessons.filter((l) => complete(user, l)).length,
     review = due(user, lessons);
+  const finished = done === lessons.length;
+  const next = finished
+    ? review[0] || lessons[lessons.length - 1]
+    : nextLesson(user, lessons);
+  const start = lessons.indexOf(next);
+  const sequence = lessons.slice(
+    Math.min(start, lessons.length - 4),
+    Math.min(start, lessons.length - 4) + 4,
+  );
+  const queue = practiceQueue(user),
+    practice = queue[0] || next;
+  const stop =
+    stops[next.id as keyof typeof stops] || stops[start < 4 ? "oi" : "nome"];
+  const label = (index: number) => String(index + 1).padStart(2, "0");
   return (
-    <>
-      <PageHeading
-        title={"Bora, " + (user.name || "начнём") + "!"}
-        description="Небольшое занятие сегодня. Больше уверенности в разговоре завтра."
-      />
-      <section className="continue-card">
-        <div>
-          <span className="eyebrow">Твой следующий шаг · {next.level}</span>
-          <h2>{next.title}</h2>
-          <p>{next.goal}</p>
-          <div className="lesson-meta">
-            <Clock size={16} />
-            {next.minutes} минут <span>·</span> Слова → объяснение → практика
-          </div>
-          <Button to={"/lesson/" + next.id}>
-            Продолжить занятие <ArrowUpRight />
-          </Button>
-        </div>
-        <div className="journey-art" aria-hidden="true">
-          <img src="/assets/rio-panorama.webp" alt="" loading="eager" />
-          <span className="art-label">
-            Um passo de cada vez.<small>Шаг за шагом.</small>
-          </span>
-        </div>
-      </section>
-      <div className="stats-row">
-        <div>
-          <span>{done}</span>
-          <p>занятий пройдено</p>
-        </div>
-        <div>
+    <div className="atlas">
+      <div className="atlas-heading">
+        <h1>{user.name ? "Olá, " + user.name + "!" : "Olá!"}</h1>
+        <Link to="/progress">
           <span>
-            {lessons.filter((l) => evidence(user, l).mastered).length}
+            {done} из {lessons.length} пройдено
           </span>
-          <p>тем закреплено повторением</p>
-        </div>
-        <div>
-          <span>{review.length}</span>
-          <p>тем пора повторить</p>
-        </div>
-      </div>
-      <section className="section-heading">
-        <div>
-          <h2>Первые разговоры</h2>
-        </div>
-        <Link className="text-link" to="/program">
-          Вся программа <ArrowUpRight size={16} />
+          <progress
+            aria-label="Пройдено занятий"
+            value={done}
+            max={lessons.length}
+          />
         </Link>
-      </section>
-      <div className="lesson-grid">
-        {lessons.slice(0, 6).map((l, i) => (
+      </div>
+      <section className="postcard">
+        <img
+          src={"/assets/lessons/" + stop.id + ".webp"}
+          alt=""
+          fetchPriority="high"
+        />
+        <Link to="/brazil" className="place">
+          <MapPin />
+          {stop.name}
+          <ArrowUpRight />
+        </Link>
+        <div className="postcard-copy">
+          <div className="atlas-meta">
+            {next.level}
+            <span />
+            Занятие {label(start)}
+            <span />
+            {next.minutes} мин
+          </div>
+          <h2>{finished ? "Маршрут пройден!" : next.title}</h2>
+          <p>
+            {finished
+              ? "Выбери ситуацию и попробуй ответить без подсказки."
+              : next.goal}
+          </p>
           <Link
-            className={"lesson-card " + (complete(user, l) ? "completed" : "")}
-            to={"/lesson/" + l.id}
-            key={l.id}
+            className="button"
+            to={finished ? "/speak/" + practice.id : "/lesson/" + next.id}
           >
-            <div className="card-top">
-              <span className="lesson-number">
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              {complete(user, l) ? (
-                <span className="completed-label">
-                  <Check size={14} />
-                  Пройдено
-                </span>
-              ) : (
-                <ArrowUpRight size={18} />
-              )}
+            {finished
+              ? "Ответить вслух"
+              : user.v2?.lessons[next.id]
+                ? "Продолжить урок"
+                : "Начать урок"}
+            <ArrowRight />
+          </Link>
+        </div>
+      </section>
+      <div className="atlas-tools">
+        <Link to={"/speak/" + practice.id}>
+          <Headphones />
+          <div>
+            <b>Ответить вслух</b>
+            <small>{practice.title}</small>
+          </div>
+          <ArrowUpRight />
+        </Link>
+        {review.length ? (
+          <Link to={"/lesson/" + review[0].id + "?review=1"}>
+            <RotateCcw />
+            <div>
+              <b>Пора повторить · {review.length}</b>
+              <small>{review[0].title}</small>
             </div>
-            <h3>{l.title}</h3>
-            <p>{l.goal}</p>
-            <div className="card-bottom">
-              <BookOpen size={15} />
-              {l.minutes} минут
+            <ArrowUpRight />
+          </Link>
+        ) : (
+          <Link to="/dictionary">
+            <BookOpen />
+            <div>
+              <b>Вспомнить слова</b>
+              <small>Карточки с озвучкой</small>
+            </div>
+            <ArrowUpRight />
+          </Link>
+        )}
+      </div>
+      <div className="atlas-heading">
+        <h2>Маршрут занятий</h2>
+        <Link className="text-link" to="/program">
+          Все занятия <ArrowUpRight />
+        </Link>
+      </div>
+      {sequence.map((l) => (
+        <div
+          key={l.id}
+          className={"atlas-stop " + (complete(user, l) ? "visited" : "")}
+        >
+          <Link to={"/lesson/" + l.id}>
+            <span>
+              {complete(user, l) ? <Check /> : label(lessons.indexOf(l))}
+            </span>
+            <div>
+              <b>{l.title}</b>
+              <small>
+                {complete(user, l)
+                  ? "Пройдено"
+                  : l.level + " · " + l.minutes + " мин"}
+              </small>
             </div>
           </Link>
-        ))}
-      </div>
-      <section className="quiet-banner">
-        <Headphones />
-        <div>
-          <h3>Слушай. Пробуй. Спрашивай.</h3>
-          <p>
-            В каждом занятии — короткие фразы с озвучкой и понятное объяснение
-            на русском.
-          </p>
+          <Link
+            className="text-link"
+            aria-label={"Ответить вслух · " + l.title}
+            to={"/speak/" + l.id}
+          >
+            <Headphones />
+            <span>Вслух</span>
+          </Link>
         </div>
-      </section>
-    </>
+      ))}
+      <Link className="text-link atlas-exam" to="/exam">
+        Подготовка к Celpe-Bras <ArrowUpRight />
+      </Link>
+    </div>
   );
 }
+const indexByLesson = lessons.map((l) =>
+  normalize(
+    [
+      l.title,
+      l.goal,
+      l.legacy?.foundation?.rule,
+      l.legacy?.expansion?.rule,
+      ...(l.legacy?.examples || []).flat(),
+      ...(
+        l.legacy?.foundation?.words ||
+        l.legacy?.expansion?.words ||
+        []
+      ).flat(),
+    ].join(" "),
+  ),
+);
 export function Program() {
+  const [query, search] = useState("");
+  const term = normalize(query);
   const { user } = useLearner(),
     [level, setLevel] = useState<Level>("Старт"),
     [selected, setSelected] = useState("");
@@ -127,39 +192,68 @@ export function Program() {
   useEffect(() => {
     if (selected) previewRef.current?.scrollIntoView({ block: "start" });
   }, [selected]);
+  const visible = lessons.filter((l, i) =>
+    term ? indexByLesson[i].includes(term) : l.level === level,
+  );
   const chosen = lessons.find((l) => l.id === selected);
   return (
     <>
       <PageHeading
         title="Программа обучения"
-        description="Сначала освоим основу. Затем будем читать, слушать и общаться всё увереннее."
+        description="Выбери уровень или найди слово, пример и правило во всём курсе."
       />
-      <div className="level-tabs" role="tablist" aria-label="Уровень программы">
-        {levels
-          .filter((level) => lessons.some((l) => l.level === level))
-          .map((l) => (
-            <button
-              role="tab"
-              aria-selected={level === l}
-              key={l}
-              onClick={() => {
-                setLevel(l);
-                setSelected("");
-              }}
-            >
-              {l}
-            </button>
-          ))}
-      </div>
+      <input
+        className="phrase-search"
+        type="search"
+        value={query}
+        onChange={(e) => {
+          search(e.target.value);
+          setSelected("");
+        }}
+        placeholder="Например, кофе или café"
+        aria-label="Поиск по всем занятиям"
+      />
+      {!term && (
+        <div
+          className="level-tabs"
+          role="tablist"
+          aria-label="Уровень программы"
+        >
+          {levels
+            .filter((level) => lessons.some((l) => l.level === level))
+            .map((l) => (
+              <button
+                role="tab"
+                aria-selected={level === l}
+                key={l}
+                onClick={() => {
+                  setLevel(l);
+                  setSelected("");
+                }}
+              >
+                {l}
+              </button>
+            ))}
+        </div>
+      )}
       <div className="section-heading">
         <div>
-          <span className="eyebrow">{level}</span>
-          <h2>{levelNames[level]}</h2>
+          <span className="eyebrow">{term ? "Все уровни" : level}</span>
+          <h2>{term ? "Результаты поиска" : levelNames[level]}</h2>
         </div>
         <span className="muted">
-          {lessons.filter((l) => l.level === level).length} занятий доступно
+          <span role="status">Найдено занятий · {visible.length}</span>
         </span>
       </div>
+      {!visible.length && (
+        <p>
+          Попробуй часть слова или{" "}
+          <button className="text-link" onClick={() => search("")}>
+            очисти поиск
+          </button>
+          .
+        </p>
+      )}
       {chosen && (
         <section className="lesson-overview" ref={previewRef}>
           <button
@@ -173,37 +267,49 @@ export function Program() {
           <h2>{chosen.title}</h2>
           <p>{chosen.goal}</p>
           <p>
-            Сначала разберём слова и правило. Затем посмотрим примеры и проверим
-            понимание.
+            {chosen.legacy?.foundation?.rule || chosen.legacy?.expansion?.rule}
           </p>
+          {chosen.legacy?.examples.map(([pt, ru]) => (
+            <div className="example-row" key={pt}>
+              <Listen small text={pt} />
+              <div>
+                <b lang="pt-BR">{pt}</b>
+                <p>{ru}</p>
+              </div>
+            </div>
+          ))}
           <Button to={"/lesson/" + chosen.id}>
-            Начать занятие <ArrowUpRight />
-          </Button>
+            {user && complete(user, chosen)
+              ? "Открыть занятие"
+              : "Начать занятие"}{" "}
+            <ArrowUpRight />
+          </Button>{" "}
+          <Link className="text-link" to={"/speak/" + chosen.id}>
+            <Headphones /> Ответить вслух
+          </Link>
         </section>
       )}
       <div className="program-list">
-        {lessons
-          .filter((l) => l.level === level)
-          .map((l) => (
-            <button
-              key={l.id}
-              className={
-                "program-item " + (user && complete(user, l) ? "completed" : "")
-              }
-              onClick={() => setSelected(l.id)}
-            >
-              <span className="lesson-number">
-                {String(lessons.indexOf(l) + 1).padStart(2, "0")}
-              </span>
-              <div>
-                <h3>{l.title}</h3>
-                <p>{l.goal}</p>
-              </div>
-              <span>
-                {user && complete(user, l) ? <Check /> : <ArrowUpRight />}
-              </span>
-            </button>
-          ))}
+        {visible.map((l) => (
+          <button
+            key={l.id}
+            className={
+              "program-item " + (user && complete(user, l) ? "completed" : "")
+            }
+            onClick={() => setSelected(l.id)}
+          >
+            <span className="lesson-number">
+              {String(lessons.indexOf(l) + 1).padStart(2, "0")}
+            </span>
+            <div>
+              <h3>{l.title}</h3>
+              <p>{l.goal}</p>
+            </div>
+            <span>
+              {user && complete(user, l) ? <Check /> : <ArrowUpRight />}
+            </span>
+          </button>
+        ))}
       </div>
     </>
   );
@@ -330,7 +436,17 @@ export function Progress() {
           </strong>
         </span>
         <div>
-          <h2>Каждое занятие — шаг вперёд</h2>
+          <h2>Разговорная практика</h2>
+          <p>
+            Ситуаций с самооценкой —{" "}
+            {Object.keys(user.v2?.speaking || {}).length} из {lessons.length}.
+            Последний ответ без подсказки —{" "}
+            {
+              Object.values(user.v2?.speaking || {}).filter((x) => x.streak > 0)
+                .length
+            }
+            .
+          </p>
           <p>
             Проверяем понимание по ответам, а не по количеству открытых страниц.
           </p>

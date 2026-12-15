@@ -135,6 +135,10 @@ export type Learner = {
   currentLesson?: string;
   v2?: {
     version: 1;
+    speaking?: Record<
+      string,
+      { streak: number; attempts: number; due: number }
+    >;
     lessons: Record<string, LessonRecord>;
     current?: string;
     vocabulary: Record<

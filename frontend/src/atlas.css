@@ -1,0 +1,459 @@
+.atlas {
+  max-width: 1060px;
+  margin: auto;
+}
+.atlas-heading,
+.atlas-stop,
+.atlas-stop > a,
+.atlas-tools > a,
+.place,
+.studio-actions,
+.model-line,
+.prompt-line,
+.self-record,
+.atlas-meta {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.atlas-heading,
+.atlas-stop,
+.model-line {
+  justify-content: space-between;
+}
+.atlas-heading {
+  margin-bottom: 20px;
+}
+.atlas-heading h1,
+.atlas-heading h2 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.atlas-heading > a {
+  flex: none;
+  font-size: 14px;
+  font-weight: 650;
+}
+.atlas progress {
+  display: block;
+  width: 100%;
+  height: 7px;
+  appearance: none;
+  border: 0;
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--line);
+  margin-top: 7px;
+}
+.atlas progress::-webkit-progress-bar {
+  background: var(--line);
+}
+.atlas progress::-webkit-progress-value {
+  background: var(--success);
+}
+.atlas progress::-moz-progress-bar {
+  background: var(--success);
+}
+.postcard {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  color: #fff;
+  background: #103531;
+  display: flex;
+  align-items: end;
+  min-height: 360px;
+  padding: clamp(28px, 4vw, 54px);
+}
+.postcard img,
+.postcard:after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+}
+.postcard:after {
+  content: "";
+  z-index: -1;
+  background: linear-gradient(
+    90deg,
+    #062626fa,
+    #062526d9 35%,
+    #072e3380 64%,
+    transparent 100%
+  );
+}
+.place {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  background: #082524de;
+  border: 1px solid #ffffff50;
+  min-height: 44px;
+  padding: 0 15px;
+  border-radius: 24px;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 650;
+}
+.place svg {
+  width: 16px;
+}
+.postcard-copy {
+  width: 62%;
+  max-width: 540px;
+}
+.atlas-meta {
+  font-size: 14px;
+  font-weight: 700;
+  color: #ffe598;
+  gap: 10px;
+}
+.atlas-meta span {
+  height: 4px;
+  width: 4px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.postcard h2 {
+  font-size: clamp(32px, 3.8vw, 52px);
+  line-height: 1.09;
+  letter-spacing: -0.04em;
+  margin: 16px 0;
+  text-wrap: balance;
+}
+.postcard p {
+  color: white;
+  line-height: 1.55;
+  max-width: 420px;
+  margin-bottom: 26px;
+}
+.postcard .button {
+  color: #102f28;
+  background: #ffdc76;
+  border-color: transparent;
+  gap: 24px;
+}
+.atlas-tools {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin: 18px 0 38px;
+}
+.atlas-tools > a {
+  padding: 21px;
+  border-radius: 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  transition: transform 0.18s ease;
+}
+.atlas-tools > a:first-child {
+  background: var(--soft);
+}
+.atlas-tools svg:first-child {
+  width: 26px;
+  height: 26px;
+}
+.atlas-tools svg:last-child {
+  margin-left: auto;
+}
+.atlas small,
+.self-record small {
+  display: block;
+  color: var(--muted);
+  font-size: 14px;
+  margin-top: 3px;
+}
+.atlas-stop {
+  border-top: 1px solid var(--line);
+  padding: 10px 0;
+}
+.atlas-stop > a:first-child {
+  flex: 1;
+  padding: 5px 0;
+}
+.atlas-stop > a:first-child > span {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  font-weight: 750;
+}
+.atlas-stop.visited > a:first-child > span {
+  background: var(--success);
+  color: var(--bg);
+}
+.atlas .text-link,
+.studio .text-link,
+.studio summary,
+.studio .listen {
+  min-height: 44px;
+}
+.atlas-exam {
+  margin-top: 18px;
+}
+.studio {
+  max-width: 760px;
+  margin: auto;
+}
+.studio-body {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  margin: 12px 0;
+  padding: clamp(20px, 4vw, 46px);
+}
+.studio h1 {
+  font-size: clamp(25px, 3vw, 34px);
+  margin: 10px 0 24px;
+}
+.studio h2 {
+  font-size: 21px;
+  line-height: 1.4;
+  margin: 18px 0 6px;
+}
+.prompt-line,
+.studio-actions,
+.self-record {
+  flex-wrap: wrap;
+}
+.prompt-line {
+  padding: 14px 18px;
+  background: var(--soft);
+  border-radius: 16px;
+}
+.studio summary {
+  cursor: pointer;
+  line-height: 44px;
+  font-size: 14px;
+}
+.studio details[open] {
+  flex-basis: 100%;
+}
+.studio p {
+  margin: 6px 0 16px;
+}
+.studio .self-record {
+  border-top: 1px solid var(--line);
+  padding: 16px 0;
+  margin-top: 16px;
+}
+.self-record audio {
+  width: 100%;
+  height: 44px;
+}
+.compare {
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+}
+.model-line {
+  font-size: 24px;
+  line-height: 1.35;
+}
+.studio-actions {
+  margin-top: 16px;
+  gap: 10px;
+}
+.studio :focus-visible,
+.atlas :focus-visible {
+  outline-offset: 3px;
+}
+@media (hover: hover) {
+  .atlas-tools > a:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent);
+  }
+  .atlas-stop a:hover b,
+  .place:hover {
+    text-decoration: underline;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .compare,
+  .postcard-copy {
+    animation: arrival 0.28s ease-out;
+  }
+  @keyframes arrival {
+    from {
+      opacity: 0.82;
+      transform: translateY(6px);
+    }
+  }
+}
+@media (max-width: 950px) {
+  .postcard {
+    padding: 130px 24px 24px;
+  }
+  .postcard:after {
+    background: linear-gradient(
+      0deg,
+      #062626 0%,
+      #062626df 42%,
+      #06262600 100%
+    );
+  }
+  .postcard-copy {
+    width: 100%;
+  }
+  .atlas-tools {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin: 12px 0 26px;
+  }
+  .atlas-tools > a {
+    padding: 14px 18px;
+  }
+}
+@media (max-width: 720px) {
+  .main-content:has(.atlas, .studio) {
+    padding: 20px 16px calc(94px + env(safe-area-inset-bottom));
+  }
+  .atlas-heading h1 {
+    font-size: 26px;
+  }
+  .atlas-heading h2 {
+    font-size: 21px;
+  }
+  .atlas-heading > a {
+    font-size: 12px;
+  }
+  .atlas-heading {
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .postcard {
+    border-radius: 18px;
+    min-height: 330px;
+    padding: 116px 20px 20px;
+  }
+  .place {
+    top: 12px;
+    right: 12px;
+  }
+  .postcard p {
+    font-size: 15px;
+    margin-bottom: 18px;
+  }
+  .postcard h2 {
+    font-size: 30px;
+    margin: 10px 0;
+  }
+  .postcard .button,
+  .studio-body > .button,
+  .studio-actions > * {
+    width: 100%;
+    justify-content: center;
+  }
+  .atlas-meta {
+    font-size: 13px;
+  }
+  .atlas-stop .text-link {
+    width: 44px;
+    justify-content: center;
+  }
+  .atlas-stop .text-link span {
+    display: none;
+  }
+  .studio .self-record,
+  .prompt-line {
+    gap: 4px 10px;
+  }
+  .studio .self-record {
+    padding: 8px 0 14px;
+  }
+  .studio .self-record small {
+    font-size: 12px;
+  }
+  .studio-body {
+    padding: 18px;
+  }
+  .studio h1 {
+    margin-bottom: 14px;
+  }
+  .studio h2 {
+    font-size: 18px;
+  }
+  .model-line {
+    font-size: 19px;
+  }
+  .mobile-navigation a {
+    min-height: 48px;
+  }
+}
+
+.phrase-search {
+  display: block;
+  width: 100%;
+  padding: 14px 18px;
+  font-size: 16px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  margin-bottom: 18px;
+}
+.example-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 12px 0;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.example-row p {
+  margin: 0;
+}
+.lesson-overview > .text-link {
+  padding: 14px;
+}
+.lesson-overview h2 {
+  padding-right: 25px;
+}
+.studio .listen-small,
+.example-row .listen {
+  min-width: 44px;
+  min-height: 44px;
+}
+.studio-body:has(.compare) h2 {
+  font-size: 16px;
+  color: var(--muted);
+}
+.studio-body:has(.compare) .self-record {
+  margin-top: 0;
+  padding: 6px 0;
+  border-top: 0;
+}
+.studio-body:has(.compare) .self-record audio {
+  height: 40px;
+}
+@media (max-width: 720px) {
+  body:has(.studio) .mobile-navigation,
+  body:has(.studio) .site-header {
+    display: none;
+  }
+  .main-content:has(.studio) {
+    padding: 6px 14px max(16px, env(safe-area-inset-bottom));
+  }
+  .studio-body {
+    margin: 4px 0;
+  }
+  .studio-actions {
+    gap: 6px;
+  }
+  .studio .compare p {
+    font-size: 15px;
+    line-height: 1.55;
+  }
+  .studio-actions .button {
+    width: auto;
+    flex: 1;
+    padding: 10px;
+    min-width: 115px;
+    font-size: 14px;
+  }
+}

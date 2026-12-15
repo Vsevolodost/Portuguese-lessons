@@ -1,0 +1,122 @@
+{
+  "oi": {
+    "id": "oi",
+    "name": "Рио-де-Жанейро"
+  },
+  "nome": {
+    "id": "nome",
+    "name": "Салвадор"
+  },
+  "origem": {
+    "id": "origem",
+    "name": "Сан-Паулу"
+  },
+  "estar": {
+    "id": "estar",
+    "name": "Бразилиа"
+  },
+  "artigos": {
+    "id": "artigos",
+    "name": "Минас-Жерайс"
+  },
+  "nao": {
+    "id": "nao",
+    "name": "Парати"
+  },
+  "ter": {
+    "id": "ter",
+    "name": "Ресифи"
+  },
+  "familia": {
+    "id": "familia",
+    "name": "Олинда"
+  },
+  "rotina": {
+    "id": "rotina",
+    "name": "Куритиба"
+  },
+  "gostar": {
+    "id": "gostar",
+    "name": "Флорианополис"
+  },
+  "numeros": {
+    "id": "numeros",
+    "name": "Водопады Игуасу"
+  },
+  "horas": {
+    "id": "horas",
+    "name": "Форталеза"
+  },
+  "cafe": {
+    "id": "cafe",
+    "name": "Белен"
+  },
+  "compras": {
+    "id": "compras",
+    "name": "Манаус"
+  },
+  "onde": {
+    "id": "onde",
+    "name": "Амазония"
+  },
+  "poder": {
+    "id": "poder",
+    "name": "Пантанал"
+  },
+  "saude": {
+    "id": "saude",
+    "name": "Ленсойс-Мараньенсис"
+  },
+  "telefone": {
+    "id": "telefone",
+    "name": "Жерикоакоара"
+  },
+  "amanha": {
+    "id": "amanha",
+    "name": "Шапада-Диамантина"
+  },
+  "ontem": {
+    "id": "ontem",
+    "name": "Бонито"
+  },
+  "passado": {
+    "id": "passado",
+    "name": "Фернанду-ди-Норонья"
+  },
+  "imperfeito": {
+    "id": "imperfeito",
+    "name": "Итакара"
+  },
+  "comparar": {
+    "id": "comparar",
+    "name": "Грамаду"
+  },
+  "condicional": {
+    "id": "condicional",
+    "name": "Петрополис"
+  },
+  "conectores": {
+    "id": "conectores",
+    "name": "Прая-ду-Форти"
+  },
+  "opiniao": {
+    "id": "opiniao",
+    "name": "Тирадентис"
+  },
+  "subjuntivo": {
+    "id": "subjuntivo",
+    "name": "Илья-Гранди"
+  },
+  "email": {
+    "id": "email",
+    "name": "Порту-ди-Галиньяс"
+  },
+  "resumo": {
+    "id": "resumo",
+    "name": "Серра-ду-Риу-ду-Растру"
+  },
+  "conversa": {
+    "id": "conversa",
+    "name": "Нитерой"
+  }
+}

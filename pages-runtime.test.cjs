@@ -62,3 +62,31 @@ test('Pages course release never sends learner data to a disabled AI service', a
   await s.fetch('https://example.test/api/chat');
   assert.equal(s.calls[0][1].headers, undefined);
 });
+
+test('Every speaking challenge and catalog example has local audio and Russian scaffolding', () => {
+  const scenes = require('./frontend/src/data/scenes.json');
+  const audio = require('./frontend/src/data/audio-index.json');
+  const lessons = require('./course-content/lessons.json');
+  assert.deepEqual(Object.keys(scenes).sort(), lessons.map(l => l.id).sort());
+  for (const { id, examples } of lessons) {
+    const scene = scenes[id];
+    for (const field of ['task', 'cueRu', 'tip', 'answerRu']) {
+      assert.match(scene[field], /[а-яё]/i, id + ' ' + field);
+    }
+    assert.ok(scene.answer.trim());
+    for (const pt of [scene.cue, scene.answer, ...examples.map(pair => pair[0])].filter(Boolean)) {
+      const file = audio[pt.trim().toLocaleLowerCase('pt-BR')];
+      assert.ok(file?.startsWith('/assets/audio/'), id + ' ' + pt);
+      assert.ok(fs.statSync('dist' + file).size > 0);
+    }
+  }
+});
+
+test('Dashboard destinations have photos and the first two cities are defined', () => {
+  const stops = require('./frontend/src/data/stops.json');
+  assert.ok(stops.oi && stops.nome);
+  for (const [id, stop] of Object.entries(stops)) {
+    assert.equal(stop.id,id);
+    assert.ok(stop.name && fs.existsSync('dist/assets/lessons/' + id + '.webp'));
+  }
+});

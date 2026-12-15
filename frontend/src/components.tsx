@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import {
   Volume2,
+  Languages,
   Pause,
   LoaderCircle,
   ArrowRight,
@@ -231,7 +232,7 @@ export function Brand() {
 const nav = [
   ["/", "Учиться", Route],
   ["/program", "Программа", BookOpen],
-  ["/dictionary", "Слова", BookOpen],
+  ["/dictionary", "Слова", Languages],
   ["/progress", "Результаты", ChartNoAxesCombined],
   ["/brazil", "Бразилия", MapPin],
 ] as const;
