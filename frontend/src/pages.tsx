@@ -160,6 +160,11 @@ export function Dashboard() {
           </Link>
         </div>
       ))}
+      <Link className="text-link" to="/brazil">
+        <MapPin />
+        Моя Бразилия
+      </Link>
+      <br />
       <Link className="text-link atlas-exam" to="/exam">
         Подготовка к Celpe-Bras <ArrowUpRight />
       </Link>

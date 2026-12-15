@@ -1,3 +1,4 @@
+import { Brazil } from "./Brazil";
 import React from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -59,6 +60,11 @@ function App() {
           {error ||
             "Войди в свой аккаунт, чтобы открыть занятия и сохранить прогресс."}
         </p>
+        {error && (
+          <button className="button" onClick={() => window.location.reload()}>
+            Повторить загрузку
+          </button>
+        )}
         <a className="button" href={pagesBase + "#account/login"}>
           Войти в Bora
         </a>
@@ -68,7 +74,14 @@ function App() {
   return (
     <Routes>
       <Route path="/account" element={<LegacySection route="account" />} />
-      <Route path="/brazil" element={<LegacySection route="brazil" />} />
+      <Route
+        path="/brazil"
+        element={
+          <Page>
+            <Brazil />
+          </Page>
+        }
+      />
       <Route path="/exam" element={<LegacySection route="exam" />} />
       <Route
         path="/conversation/:id"

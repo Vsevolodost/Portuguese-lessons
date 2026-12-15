@@ -176,7 +176,23 @@
     // Intercept only Bora's existing same-origin API calls. Supabase traffic is untouched.
     const url = new URL(typeof input === 'string' ? input : input.url, location.href);
     if (url.origin !== location.origin || !url.pathname.startsWith('/api/')) return nativeFetch(input, options);
-    try { return await handle(url, options); }
+    try {
+      if ((options.method || 'GET') !== 'GET' || !['/api/auth/session','/api/progress'].includes(url.pathname) || typeof setTimeout === 'undefined')
+        return await handle(url, options);
+      let timer;
+      const read = async () => {
+        try { return await handle(url, options); }
+        catch (error) {
+          if (error.status && error.status !== 503) throw error;
+          return handle(url, options);
+        }
+      };
+      try {
+        return await Promise.race([read(), new Promise((_, reject) => {
+          timer = setTimeout(() => reject(fail(504, 'Ответ задерживается. Проверь интернет и повтори загрузку.')), 15000);
+        })]);
+      } finally { clearTimeout(timer); }
+    }
     catch (error) { return json({ error: error.status ? error.message : 'Нет связи с сервисом. Попробуй ещё раз.' }, error.status || 503); }
   };
   document.addEventListener('submit', async event => {

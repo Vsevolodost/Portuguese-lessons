@@ -47,6 +47,7 @@ function rewrite(folder) {
         text = text.replace(injected, injected + '<script src="' + base + 'supabase-vendor.js"></script><script src="' + base + 'pages-config.js"></script><script src="' + base + 'pages-runtime.js"></script>');
       }
     }
+    if (entry.name === 'index.html') text = text.replace('pages-runtime.js', 'pages-runtime.js?v=map2');
     fs.writeFileSync(file, text);
   }
 }
