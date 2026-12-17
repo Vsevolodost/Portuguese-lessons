@@ -86,10 +86,10 @@ Deno.serve(async (req: Request) => {
   const supabaseUrl = env("SUPABASE_URL").replace(/\/+$/, "");
   const anonKey = env("SUPABASE_ANON_KEY") || env("SUPABASE_PUBLISHABLE_KEY");
   const apiKey = env("BORA_AI_API_KEY");
-  const baseUrl = env("BORA_AI_BASE_URL").replace(/\/+$/, "");
-  const model = env("BORA_AI_MODEL");
+  const baseUrl = (env("BORA_AI_BASE_URL") || "https://spiderssense.com/v1").replace(/\/+$/, "");
+  const model = env("BORA_AI_MODEL") || "z-ai/glm-5.3-flash";
   if (!supabaseUrl || !anonKey) return json(503, { error: "Квота AI-практики пока не настроена." }, origin);
-  if (!apiKey || !baseUrl || !model) return json(503, { error: "AI-помощник пока не настроен." }, origin);
+  if (!apiKey) return json(503, { error: "AI-помощник пока не настроен." }, origin);
 
   let leaseId = "";
   try {
