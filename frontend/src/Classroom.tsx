@@ -39,7 +39,8 @@ export function Classroom() {
     [picked, setPicked] = useState<number | null>(null),
     [text, setText] = useState(""),
     [feedback, setFeedback] = useState<boolean | null>(null),
-    contentRef = useRef<HTMLElement | null>(null);
+    contentRef = useRef<HTMLElement | null>(null),
+    headingRef = useRef<HTMLHeadingElement | null>(null);
   useEffect(() => {
     const r = user?.v2?.lessons[id];
     if (
@@ -63,6 +64,7 @@ export function Classroom() {
     setText(savedDraft);
     setPicked(null);
     setFeedback(null);
+    window.setTimeout(() => headingRef.current?.focus(), 0);
   }, [id, review, activeIndex]);
   useEffect(() => {
     if (wasReloading.current && !reloading) {
@@ -136,6 +138,22 @@ export function Classroom() {
     passed = review
       ? allAnswered && evidence(user, lesson).mastered
       : allAnswered;
+  const firstMistakes = steps.flatMap((s, i) => {
+    const a = answers[s.key || String(i)];
+    return a && a.firstCorrect === false
+      ? [{ index: i, title: s.title || "Шаг " + (i + 1) }]
+      : [];
+  });
+  function retryStep(at: number) {
+    if (saveBlocked) return;
+    update((u) => {
+      const rec = record(u, id);
+      if (review) rec.reviewIndex = at;
+      else rec.index = at;
+    });
+    setPicked(null);
+    setFeedback(null);
+  }
   function compareWriting() {
     if (saveBlocked) return;
     update((u) => {
@@ -174,7 +192,7 @@ export function Classroom() {
         </div>
         <ThemeToggle />
       </header>
-      <main className="classroom-content" ref={contentRef}>
+      <main className="classroom-content" ref={contentRef} tabIndex={-1}>
         <div className="lesson-paper">
           {!review && r?.completedAt && !done && (
             <p className="muted">
@@ -194,7 +212,7 @@ export function Classroom() {
                     ? "Отличная работа"
                     : "Первый проход завершён"}
               </span>
-              <h1>
+              <h1 ref={headingRef} tabIndex={-1}>
                 {passed
                   ? review
                     ? "Тема закреплена!"
@@ -210,6 +228,32 @@ export function Classroom() {
                     ? `Ты прошёл все задания, но с первой попытки верно ${reviewFirst} из ${reviewValues.length}. Закрепление пока не засчитано — следующий повтор назначен по графику.`
                     : "Пропущенные задания не считаются правильными ответами. Можно спокойно повторить их."}
               </p>
+              {firstMistakes.length > 0 && (
+                <section
+                  className="lesson-mistakes"
+                  aria-labelledby="lesson-mistakes-title"
+                >
+                  <h2 id="lesson-mistakes-title">Работа над ошибками</h2>
+                  <p>
+                    Эти шаги не получились с первой попытки. Можно сразу
+                    вернуться к нужному:
+                  </p>
+                  <ul>
+                    {firstMistakes.map((mistake) => (
+                      <li key={mistake.index}>
+                        <button
+                          type="button"
+                          className="text-link"
+                          disabled={saveBlocked}
+                          onClick={() => retryStep(mistake.index)}
+                        >
+                          {mistake.title}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
               <div className="finish-actions">
                 {passed && next && (
                   <Link className="button" to={"/lesson/" + next.id}>
@@ -255,7 +299,9 @@ export function Classroom() {
               <span className="eyebrow">
                 Шаг {index + 1} из {steps.length}
               </span>
-              <h1>{step.title}</h1>
+              <h1 ref={headingRef} tabIndex={-1}>
+                {step.title}
+              </h1>
               {step.text &&
                 step.text.split(/\n+/).map((p, i) => (
                   <p className="explanation" key={i}>

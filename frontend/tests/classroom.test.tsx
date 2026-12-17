@@ -115,3 +115,108 @@ describe("Classroom draft synchronization around reload", () => {
     expect(input.value).toBe("Oi!");
   });
 });
+
+describe("Classroom first-try mistakes", () => {
+  it("lists corrected first-try mistakes and returns to the chosen non-zero step with focus", async () => {
+    mocks.steps = [
+      { kind: "short", key: "a", title: "Напиши приветствие", answers: ["oi"], why: "Oi — привет." },
+      { kind: "short", key: "b", title: "Скажи спасибо", answers: ["obrigado"], why: "Obrigado — спасибо." },
+      { kind: "short", key: "c", title: "Скажи до свидания", answers: ["tchau"], why: "Tchau — пока." },
+    ];
+    const user = makeUser("");
+    user.v2.lessons.oi.index = 3;
+    user.v2.lessons.oi.completedAt = "2026-12-17T15:00:00.000Z";
+    user.v2.lessons.oi.answers = {
+      a: { value: "errado", correct: false, attempts: 1, at: "2026-12-17T15:01:00.000Z", firstCorrect: false },
+      b: { value: "obrigado", correct: true, attempts: 2, at: "2026-12-17T15:02:00.000Z", firstCorrect: false },
+      c: { value: "tchau", correct: true, attempts: 1, at: "2026-12-17T15:03:00.000Z", firstCorrect: true },
+    };
+    mocks.store.user = user;
+    mocks.store.update.mockImplementation((fn: (u: any) => void) => fn(user));
+    const view = render(classroomTree());
+    expect(screen.getByRole("heading", { name: "Работа над ошибками" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Напиши приветствие" })).toBeTruthy();
+    const retry = screen.getByRole("button", { name: "Скажи спасибо" });
+    expect(screen.queryByRole("button", { name: "Скажи до свидания" })).toBeNull();
+    fireEvent.click(retry);
+    expect(user.v2.lessons.oi.index).toBe(1);
+    view.rerender(classroomTree());
+    const heading = screen.getByRole("heading", { level: 1 });
+    expect(heading.textContent).toBe("Скажи спасибо");
+    await vi.waitFor(() => expect(document.activeElement).toBe(heading));
+  });
+
+  it("does not show the mistakes section when both answers were correct on the first try", () => {
+    mocks.steps = [
+      { kind: "short", key: "a", title: "Напиши приветствие", answers: ["oi"], why: "Oi — привет." },
+      { kind: "short", key: "b", title: "Скажи спасибо", answers: ["obrigado"], why: "Obrigado — спасибо." },
+    ];
+    const user = makeUser("");
+    user.v2.lessons.oi.index = 2;
+    user.v2.lessons.oi.completedAt = "2026-12-17T15:00:00.000Z";
+    user.v2.lessons.oi.answers = {
+      a: { value: "oi", correct: true, attempts: 1, at: "2026-12-17T15:01:00.000Z", firstCorrect: true },
+      b: { value: "obrigado", correct: true, attempts: 1, at: "2026-12-17T15:02:00.000Z", firstCorrect: true },
+    };
+    mocks.store.user = user;
+    render(classroomTree());
+    expect(screen.getByText("Ты справился!")).toBeTruthy();
+    expect(screen.queryByText("Работа над ошибками")).toBeNull();
+  });
+
+  it("uses reviewAnswers/reviewIndex in review mode for mistakes", () => {
+    mocks.steps = [
+      { kind: "short", key: "a", title: "Напиши приветствие", answers: ["oi"], why: "Oi — привет." },
+      { kind: "short", key: "b", title: "Скажи спасибо", answers: ["obrigado"], why: "Obrigado — спасибо." },
+      { kind: "short", key: "c", title: "Скажи до свидания", answers: ["tchau"], why: "Tchau — пока." },
+    ];
+    const user = makeUser("");
+    user.v2.lessons.oi.reviewIndex = 3;
+    user.v2.lessons.oi.completedAt = "2026-12-17T15:00:00.000Z";
+    user.v2.lessons.oi.reviewAt = "2027-01-01T00:00:00.000Z";
+    user.v2.lessons.oi.reviewedAt = "2026-12-17T19:00:00.000Z";
+    user.v2.lessons.oi.reviewAnswers = {
+      a: { value: "errado", correct: false, attempts: 1, at: "2026-12-17T15:01:00.000Z", firstCorrect: false },
+      b: { value: "obrigado", correct: true, attempts: 2, at: "2026-12-17T15:02:00.000Z", firstCorrect: false },
+      c: { value: "tchau", correct: true, attempts: 1, at: "2026-12-17T15:03:00.000Z", firstCorrect: true },
+    };
+    mocks.store.user = user;
+    mocks.store.update.mockImplementation((fn: (u: any) => void) => fn(user));
+    const view = render(
+      <MemoryRouter initialEntries={["/lesson/oi?review=1"]}>
+        <Routes>
+          <Route path="/lesson/:id" element={<Classroom />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    const retry = screen.getByRole("button", { name: "Скажи спасибо" });
+    fireEvent.click(retry);
+    expect(user.v2.lessons.oi.reviewIndex).toBe(1);
+    view.rerender(
+      <MemoryRouter initialEntries={["/lesson/oi?review=1"]}>
+        <Routes>
+          <Route path="/lesson/:id" element={<Classroom />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Скажи спасибо");
+  });
+
+  it("disables mistake retry while saving is blocked", () => {
+    mocks.steps = [{ kind: "short", key: "a", title: "Напиши приветствие", answers: ["oi"], why: "Oi — привет." }];
+    const user = makeUser("");
+    user.v2.lessons.oi.index = 1;
+    user.v2.lessons.oi.completedAt = "2026-12-17T15:00:00.000Z";
+    user.v2.lessons.oi.answers = {
+      a: { value: "errado", correct: false, attempts: 1, at: "2026-12-17T15:01:00.000Z", firstCorrect: false },
+    };
+    mocks.store.user = user;
+    mocks.store.saveBlocked = true;
+    mocks.store.update.mockImplementation((fn: (u: any) => void) => fn(user));
+    render(classroomTree());
+    const retry = screen.getByRole("button", { name: "Напиши приветствие" }) as HTMLButtonElement;
+    expect(retry.disabled).toBe(true);
+    fireEvent.click(retry);
+    expect(user.v2.lessons.oi.index).toBe(1);
+  });
+});

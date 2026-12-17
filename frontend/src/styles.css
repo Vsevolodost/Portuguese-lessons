@@ -1094,6 +1094,52 @@ p {
 .finish-actions .text-link {
   align-self: center;
 }
+.lesson-mistakes {
+  max-width: 560px;
+  margin: 22px 0 4px;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--soft);
+}
+.lesson-mistakes h2 {
+  margin: 0 0 6px;
+  font-size: 18px;
+}
+.lesson-mistakes p {
+  margin: 0 0 10px;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.lesson-mistakes ul {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lesson-mistakes .text-link {
+  min-height: 32px;
+  padding: 4px 0;
+  color: var(--ink);
+  font-size: 14px;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.lesson-mistakes .text-link:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+.lesson-paper h1:focus {
+  outline: none;
+}
+.classroom-content:focus {
+  outline: none;
+}
 .save-warning {
   padding: 18px;
   border: 1px solid var(--error);
