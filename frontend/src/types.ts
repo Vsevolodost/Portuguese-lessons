@@ -154,7 +154,7 @@ export type Learner = {
     activity?: Record<string, number>;
     vocabulary: Record<
       string,
-      { known: boolean; reviews: number; due: string }
+      { known: boolean; reviews: number; due: string; stage?: number }
     >;
     conversations: Record<
       string,

@@ -28,6 +28,7 @@ export type VocabularyStatus = {
   known: boolean;
   reviews: number;
   due: string;
+  stage?: number;
 };
 export type WordEntry = { pt: string; ru: string; lesson: string };
 export type LegacyWordIndex = {
@@ -105,10 +106,18 @@ export function combineVocabularyStatus(
   const due = known
     ? Math.max(a.known ? date(a.due) : 0, b.known ? date(b.due) : 0)
     : Math.max(date(a.due), date(b.due));
+  const validStage = (value: unknown) =>
+    typeof value === "number" && Number.isFinite(value)
+      ? Math.min(5, Math.max(0, Math.floor(value)))
+      : null;
+  const aStage = validStage(a.stage),
+    bStage = validStage(b.stage),
+    stage = Math.max(aStage ?? 0, bStage ?? 0);
   return {
     known,
     reviews: Math.max(a.reviews, b.reviews),
     due: new Date(due).toISOString(),
+    ...(aStage !== null || bStage !== null ? { stage } : {}),
   };
 }
 
@@ -134,6 +143,9 @@ function currentStatus(value: any): VocabularyStatus {
       typeof value.due === "string" && Number.isFinite(Date.parse(value.due))
         ? value.due
         : new Date(0).toISOString(),
+    ...(typeof value.stage === "number" && Number.isFinite(value.stage)
+      ? { stage: Math.min(5, Math.max(0, Math.floor(value.stage))) }
+      : {}),
   };
 }
 

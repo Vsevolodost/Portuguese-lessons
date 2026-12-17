@@ -29,6 +29,7 @@ import { nextReviewLabel } from "./progress-format.ts";
 import { buildLearningMetrics } from "./learning-metrics.ts";
 import { buildDailyPlan } from "./daily-plan.ts";
 import { weekActivity } from "./activity.ts";
+import { nextVocabularyStatus } from "./vocabulary-schedule.ts";
 import {
   buildLegacyWordIndex,
   legacyHistoryEntries,
@@ -403,11 +404,7 @@ export function Dictionary() {
     const previous = vocabulary[word.pt];
     update((u) => {
       const v = state(u).vocabulary;
-      v[word.pt] = {
-        known,
-        reviews: (previous?.reviews || 0) + 1,
-        due: new Date(Date.now() + (known ? 3 : 0) * 86400000).toISOString(),
-      };
+      v[word.pt] = nextVocabularyStatus(previous, known);
     });
     setFlipped(false);
     if (!known) setIndex((i) => i + 1);
@@ -418,6 +415,10 @@ export function Dictionary() {
         title="Мои слова"
         description="По одной карточке за раз. Сначала вспомни значение, затем проверь себя."
       />
+      <p className="dictionary-intervals">
+        Интервалы узнавания: 1 → 3 → 7 → 14 → 30 дней. «Помню» увеличивает
+        шаг, «Ещё повторю» возвращает слово в очередь на сегодня.
+      </p>
       <div className="level-tabs">
         {levels
           .filter((l) => lessons.some((lesson) => lesson.level === l))

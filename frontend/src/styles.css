@@ -552,6 +552,13 @@ p {
   color: var(--muted);
   line-height: 1.8;
 }
+.dictionary-intervals {
+  max-width: 680px;
+  margin: -4px 0 18px;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.5;
+}
 .flashcard {
   max-width: 650px;
   margin: 40px auto;

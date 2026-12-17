@@ -31,6 +31,25 @@ test('every lesson has a non-empty dictionary deck, including the dialogue lesso
   assert.equal(lessonDictionaryPairs(dialogue), dialogue.legacy.foundation.parts);
 });
 
+test('mergeVocabulary preserves v2 vocabulary stage while legacy-only statuses have no stage', async () => {
+  const { mergeVocabulary } = await modulePromise;
+  const index = await indexPromise;
+  const merged = mergeVocabulary(
+    {
+      vocabulary: { 'oi:ola': { lastKnown: true, reviews: 1, nextReviewAt: NEXT } },
+      v2: { vocabulary: { 'Olá!': { known: true, reviews: 3, stage: 4, due: NEXT } } },
+    },
+    index,
+  );
+  assert.equal(merged['Olá!'].stage, 4);
+  assert.equal(merged['Olá!'].reviews, 3);
+  const legacyOnly = mergeVocabulary(
+    { vocabulary: { 'oi:ola': { lastKnown: true, reviews: 1, nextReviewAt: NEXT } } },
+    index,
+  );
+  assert.equal('stage' in legacyOnly['Olá!'], false);
+});
+
 test('homographs é/e stay separate; each legacy ID resolves by its real meaning group', async () => {
   const { mergeVocabulary } = await modulePromise;
   const index = await indexPromise;
