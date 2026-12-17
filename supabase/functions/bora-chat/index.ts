@@ -2,6 +2,7 @@
 import {
   buildPracticeMessages,
   parsePracticeReply,
+  providerText,
   quotaErrorMessage,
   retryPracticeMessages,
   validatePracticeRequest,
@@ -143,8 +144,8 @@ Deno.serve(async (req: Request) => {
       });
       if (!response.ok) throw new Error("PROVIDER_HTTP_" + response.status);
       const data = await response.json().catch(() => null);
-      const content = data?.choices?.[0]?.message?.content;
-      if (typeof content !== "string" || !content.trim()) throw new Error("PROVIDER_EMPTY");
+      const content = providerText(data?.choices?.[0]?.message?.content);
+      if (!content.trim()) throw new Error("PROVIDER_EMPTY");
       return content;
     };
     try {

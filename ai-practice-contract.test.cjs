@@ -108,3 +108,14 @@ test('quota reasons map to distinct Russian messages', async () => {
   assert.match(quotaErrorMessage('anything'), /Попробуй позже/);
   assert.equal(new Set([m, d, c]).size, 3);
 });
+
+test('providerText accepts a string or content blocks and joins only text parts', async () => {
+  const { providerText } = await contract;
+  const json = JSON.stringify({ say: 'Oi!', translation: 'Привет!', feedback: 'Хорошо.' });
+  assert.equal(providerText(json), json);
+  assert.equal(providerText([{ type: 'thinking', thinking: [{ text: 'думаю' }] }, { type: 'text', text: json }]), json);
+  assert.equal(providerText(['Oi', { text: '!' }]), 'Oi!');
+  for (const value of [null, undefined, 42, {}, [], [null, 1], [{ type: 'thinking', thinking: [] }]]) {
+    assert.equal(providerText(value), '');
+  }
+});

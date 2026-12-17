@@ -156,3 +156,18 @@ export function quotaErrorMessage(reason: unknown): string {
   if (reason === "concurrent") return "Уже идёт другая AI-практика. Заверши её и попробуй снова.";
   return "Лимит AI-практики сейчас недоступен. Попробуй позже.";
 }
+
+// OpenAI-совместимые relay-провайдеры возвращают content либо строкой,
+// либо массивом блоков (например, thinking + text). Берём только текст.
+export function providerText(content: unknown): string {
+  if (typeof content === "string") return content;
+  if (!Array.isArray(content)) return "";
+  return content
+    .map((part) => {
+      if (typeof part === "string") return part;
+      if (!part || typeof part !== "object") return "";
+      const block = part as Record<string, unknown>;
+      return typeof block.text === "string" ? block.text : "";
+    })
+    .join("");
+}

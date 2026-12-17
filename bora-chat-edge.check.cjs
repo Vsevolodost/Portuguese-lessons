@@ -183,3 +183,23 @@ test('Edge practice: abort during quota acquire does not call provider and still
   assert.equal(releaseCalls, 1);
   assert.deepEqual(releaseBody, { p_id: 'lease-aborted' });
 });
+
+test('Edge practice: accepts provider content blocks and ignores thinking parts', async () => {
+  await edge; configure();
+  let providerCalls = 0;
+  globalThis.fetch = async (url) => {
+    if (String(url).endsWith('/bora_chat_acquire')) return new Response(JSON.stringify({ allowed: true, id: 'lease-blocks' }), { status: 200 });
+    if (String(url).endsWith('/bora_chat_release')) return new Response('null', { status: 200 });
+    providerCalls++;
+    return new Response(JSON.stringify({
+      choices: [{ message: { content: [
+        { type: 'thinking', thinking: [{ type: 'text', text: 'internal reasoning must not leak' }] },
+        { type: 'text', text: JSON.stringify(PRACTICE) },
+      ] } }],
+    }), { status: 200, headers: { 'content-type': 'application/json' } });
+  };
+  const response = await handler(req());
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { practice: PRACTICE });
+  assert.equal(providerCalls, 1);
+});

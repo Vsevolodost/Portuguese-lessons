@@ -47,6 +47,15 @@ Supabase Edge Function  functions/v1/bora-chat  (supabase/functions/bora-chat/in
 5. В GitHub → Settings → Secrets and variables → Actions → Variables создать `BORA_AI_PRACTICE_ENABLED = true` и перезапустить Pages workflow. `build-github-pages.cjs` внесёт `aiPractice: true` в `pages-config.js`; CSP `connect-src` уже разрешает Supabase-домен.
 6. Проверить на синтетическом аккаунте: страница урока → «Поговорить по теме», вопрос, ответ, 429 после лимита, отключение флага возвращает прежний режим.
 
+### Проверенная совместимость провайдера
+
+Проверка 17.12.2026 через OpenAI-совместимый `https://spiderssense.com/v1`:
+
+- `z-ai/glm-5.3-flash` — **работает**: `/chat/completions` возвращает `content` массивом блоков (`thinking` + `text`), поэтому Edge-функция извлекает только текстовые части. Реальный прогон с промптом Bora и моком квот: `acquire → provider → release`, HTTP 200 за ~3.1 с, корректный JSON `say/translation/feedback` на pt-BR/русском.
+- `google/gemini-4-hydrogen`, `google/gemini-4-argon`, `google/gemini-4-carbon` — при проверке отвечали `429 {"error":{"type":"upstream_error","message":"upstream unavailable"}}`; как рабочую модель их указывать нельзя, пока провайдер не восстановит их.
+- В списке моделей endpoint не было отдельных speech-to-text/audio/TTS моделей. Голос в Bora уже обеспечивается браузером: диктовка (`SpeechRecognition`/клавиатура) и озвучка (`Listen`/`speechSynthesis`) на клиенте; AI-модель используется для текстового диалога, а не для оценки произношения.
+- Рекомендуемые секреты при выборе этого провайдера: `BORA_AI_BASE_URL=https://spiderssense.com/v1`, `BORA_AI_MODEL=z-ai/glm-5.3-flash`, `BORA_AI_API_KEY` — ключ владельца (в репозиторий и docs не записывается). Ключ и платные вызовы не должны попадать в клиентскую сборку.
+
 Для отключения: удалить/поставить `false` переменную и перезапустить workflow; при желании удалить функцию и секреты. Сохранённые текстовые диалоги в `v2.conversations` останутся в данных, но при выключенном флаге маршрут `/conversation/:id` снова ведёт на `/program`, поэтому UI диалогов будет скрыт до повторного включения; новых запросов не будет.
 
 ## Контракт
@@ -97,9 +106,9 @@ Supabase Edge Function  functions/v1/bora-chat  (supabase/functions/bora-chat/in
 
 ## Проверки
 
-- `node --test --test-isolation=none ai-practice-contract.test.cjs` — 9 тестов: валидация, история, границы, промпт, retry, парсинг JSON/fences, кириллица/длины, квоты.
+- `node --test --test-isolation=none ai-practice-contract.test.cjs` — 10 тестов: валидация, история, границы, промпт, retry, парсинг JSON/fences, кириллица/длины, квоты, извлечение текста из строки/content-блоков.
 - `node --test --test-isolation=none ai-practice-gate.test.cjs` — 3 теста: флаг включается только при `true` на Pages.
 - `node --test --test-isolation=none ai-consent.test.cjs` — 3 теста: отсутствие/пустое/невалидное значение = нет согласия; только строгий UTC ISO timestamp (`toISOString()` round-trip) = согласие; числовые строки, date-only, offset, несуществующая дата, RFC-строка отклоняются; `aiConsentStamp` даёт корректный UTC ISO, который сразу проходит проверку.
 - `node --test --test-isolation=none pages-runtime.test.cjs` — 12 тестов, в т.ч. opt-in прокси, JWT, валидация, 429/500/сеть, exam-feedback остаётся выключен; disabled `/api/chat` → 503 до `identity()` для анонимного и вошедшего (счётчик getSession=0).
-- `node --test --test-isolation=none bora-chat-edge.check.cjs` — 7 тестов Edge Function в Node с моками `Deno`/`fetch`: порядок acquire→provider→release, JWT/anon key, отсутствие утечки ключа, отказ квоты, невалидный ввод, повреждённый JSON acquire/ответа, ранний 413 по `Content-Length` без чтения тела, retry формата, ошибка провайдера без раскрытия деталей, повтор release при 500, отмена во время acquire (lease освобождается, провайдер не вызывается). Это не замена реальному Deno/Supabase smoke.
+- `node --test --test-isolation=none bora-chat-edge.check.cjs` — 8 тестов Edge Function в Node с моками `Deno`/`fetch`: порядок acquire→provider→release, JWT/anon key, отсутствие утечки ключа, отказ квоты, невалидный ввод, повреждённый JSON acquire/ответа, ранний 413 по `Content-Length` без чтения тела, retry формата, ошибка провайдера без раскрытия деталей, повтор release при 500, отмена во время acquire (lease освобождается, провайдер не вызывается), content blocks провайдера с игнорированием thinking. Это не замена реальному Deno/Supabase smoke.
 - Реальные Supabase Edge Runtime / Deno и провайдер **не запускались**; это статический контракт + моки. CI и ручной smoke обязательны после развёртывания.
