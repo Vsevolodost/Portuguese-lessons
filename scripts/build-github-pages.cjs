@@ -45,7 +45,7 @@ function rewrite(folder) {
         text = text.replace(/(<script src="supabase-vendor\.js[^>]*><\/script>)/,
           '$1<script src="pages-config.js"></script><script src="pages-runtime.js"></script>');
       } else if (folder === path.join(out, 'learn')) {
-        text = text.replace(injected, injected + '<script src="' + base + 'supabase-vendor.js"></script><script src="' + base + 'pages-config.js"></script><script src="' + base + 'pages-runtime.js"></script>');
+        text = text.replace(injected, injected + '<link rel="icon" type="image/webp" href="' + base + 'assets/brazil-flag.webp"><script src="' + base + 'supabase-vendor.js"></script><script src="' + base + 'pages-config.js"></script><script src="' + base + 'pages-runtime.js"></script>');
       }
     }
     if (entry.name === 'index.html') text = text.replace('pages-runtime.js', 'pages-runtime.js?v=map2-ai1');
