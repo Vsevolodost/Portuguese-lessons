@@ -409,6 +409,32 @@ export function Dictionary() {
     setFlipped(false);
     if (!known) setIndex((i) => i + 1);
   }
+  useEffect(() => {
+    if (!word) return;
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.defaultPrevented || event.repeat || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+      const target = event.target as HTMLElement | null;
+      if (target?.closest?.("input, textarea, select, [contenteditable]:not([contenteditable='false'])")) return;
+      if (event.code === "Space" || event.key === " ") {
+        if (target?.closest?.("button, a, summary, [role='button']")) return;
+        if (!flipped) {
+          event.preventDefault();
+          setFlipped(true);
+        }
+        return;
+      }
+      if (!flipped) return;
+      if (event.key === "1") {
+        event.preventDefault();
+        mark(false);
+      } else if (event.key === "2") {
+        event.preventDefault();
+        mark(true);
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [word, flipped, vocabulary, update]);
   return (
     <>
       <PageHeading
@@ -418,6 +444,10 @@ export function Dictionary() {
       <p className="dictionary-intervals">
         Интервалы узнавания: 1 → 3 → 7 → 14 → 30 дней. «Помню» увеличивает
         шаг, «Ещё повторю» возвращает слово в очередь на сегодня.
+      </p>
+      <p className="dictionary-shortcuts">
+        Клавиатура: <kbd>Пробел</kbd> — показать перевод; после перевода{" "}
+        <kbd>1</kbd> — «Ещё повторю», <kbd>2</kbd> — «Помню».
       </p>
       <div className="level-tabs">
         {levels

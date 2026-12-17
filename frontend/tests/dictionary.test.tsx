@@ -80,4 +80,44 @@ describe("Dictionary spaced vocabulary", () => {
     expect(queueAfter).toBe(queueBefore);
     expect(screen.getByRole("heading", { level: 2 })).toBeTruthy();
   });
+
+  it("shows the keyboard hint; Space reveals and 2 marks Помню, while 2 before reveal does nothing", () => {
+    render(tree());
+    expect(screen.getByText(/Клавиатура:/)).toBeTruthy();
+    const word = screen.getByRole("heading", { level: 2 }).textContent!;
+    fireEvent.keyDown(window, { key: " ", code: "Space", shiftKey: true });
+    expect(screen.queryByRole("button", { name: /Помню/ })).toBeNull();
+    fireEvent.keyDown(window, { key: "2", code: "Digit2" });
+    expect(store.update).not.toHaveBeenCalled();
+    fireEvent.keyDown(window, { key: " ", code: "Space" });
+    expect(screen.getByRole("button", { name: /Помню/ })).toBeTruthy();
+    fireEvent.keyDown(window, { key: "2", code: "Digit2" });
+    expect(store.update).toHaveBeenCalledTimes(1);
+    const entry = store.user.v2.vocabulary[word];
+    expect(entry.known).toBe(true);
+    expect(entry.stage).toBe(1);
+  });
+
+  it("1 resets after reveal, but Space on a focused button or input is never hijacked", () => {
+    render(tree());
+    const word = screen.getByRole("heading", { level: 2 }).textContent!;
+    const input = document.createElement("input");
+    document.body.appendChild(input);
+    const inputSpace = new KeyboardEvent("keydown", { key: " ", code: "Space", bubbles: true, cancelable: true });
+    input.dispatchEvent(inputSpace);
+    expect(inputSpace.defaultPrevented).toBe(false);
+    expect(screen.queryByRole("button", { name: /Помню/ })).toBeNull();
+    input.remove();
+    const show = screen.getByRole("button", { name: "Показать перевод" });
+    const buttonSpace = new KeyboardEvent("keydown", { key: " ", code: "Space", bubbles: true, cancelable: true });
+    show.dispatchEvent(buttonSpace);
+    expect(buttonSpace.defaultPrevented).toBe(false);
+    expect(screen.queryByRole("button", { name: /Помню/ })).toBeNull();
+    fireEvent.click(show);
+    fireEvent.keyDown(window, { key: "1", code: "Digit1" });
+    expect(store.update).toHaveBeenCalledTimes(1);
+    const entry = store.user.v2.vocabulary[word];
+    expect(entry.known).toBe(false);
+    expect(entry.stage).toBe(0);
+  });
 });

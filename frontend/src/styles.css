@@ -559,6 +559,26 @@ p {
   font-size: 14px;
   line-height: 1.5;
 }
+.dictionary-shortcuts {
+  max-width: 680px;
+  margin: -8px 0 18px;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.dictionary-shortcuts kbd {
+  display: inline-block;
+  min-width: 20px;
+  padding: 1px 6px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+}
 .flashcard {
   max-width: 650px;
   margin: 40px auto;
