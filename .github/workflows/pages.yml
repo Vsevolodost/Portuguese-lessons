@@ -28,6 +28,7 @@ jobs:
       - run: npm ci
       - run: npm ci --include=dev --prefix frontend
       - run: npm test
+      - run: npm test --prefix frontend
       - run: node --test pages-runtime.test.cjs
       - run: node scripts/build-github-pages.cjs
         env:
