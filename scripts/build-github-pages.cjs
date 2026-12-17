@@ -18,9 +18,10 @@ fs.mkdirSync(out, { recursive: true });
 fs.cpSync(path.join(root, 'dist'), out, { recursive: true, filter: source => source !== path.join(root, 'dist', 'learn') });
 fs.cpSync(path.join(root, 'outputs', 'bora-v2'), path.join(out, 'learn'), { recursive: true });
 const publicConfig = JSON.parse(fs.readFileSync(path.join(root, 'supabase-public.json'), 'utf8'));
+const aiPractice = process.env.BORA_AI_PRACTICE_ENABLED === 'true';
 fs.writeFileSync(path.join(out, 'pages-config.js'), 'window.BORA_PAGES_CONFIG=' + JSON.stringify({
   supabaseUrl: publicConfig.supabaseUrl, supabaseKey: publicConfig.supabaseKey, base,
-  lessonCount: require('../course-content/lessons.json').length
+  lessonCount: require('../course-content/lessons.json').length, aiPractice
 }) + ';\n');
 const policy = `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: ${publicConfig.supabaseUrl}; media-src 'self' blob: data: ${publicConfig.supabaseUrl}; font-src 'self' data:; connect-src 'self' ${publicConfig.supabaseUrl}; object-src 'none'; base-uri 'self'; form-action 'self' ${publicConfig.supabaseUrl} https://accounts.google.com`;
 function rewrite(folder) {
@@ -47,7 +48,7 @@ function rewrite(folder) {
         text = text.replace(injected, injected + '<script src="' + base + 'supabase-vendor.js"></script><script src="' + base + 'pages-config.js"></script><script src="' + base + 'pages-runtime.js"></script>');
       }
     }
-    if (entry.name === 'index.html') text = text.replace('pages-runtime.js', 'pages-runtime.js?v=map2');
+    if (entry.name === 'index.html') text = text.replace('pages-runtime.js', 'pages-runtime.js?v=map2-ai1');
     fs.writeFileSync(file, text);
   }
 }

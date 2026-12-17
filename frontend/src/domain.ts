@@ -1,4 +1,18 @@
 import type { Learner, LessonRecord, LessonRef, Answer } from "./types";
+import { recordActivity } from "./activity.ts";
+const DAY_MS = 86400000;
+const REVIEW_PASS_RATIO = 0.8;
+const REVIEW_INTERVALS_DAYS = [3, 7, 14, 30] as const;
+function reviewResult(r: LessonRecord | undefined) {
+  const values = Object.values(r?.reviewAnswers || {});
+  const first = values.filter((a) => a.firstCorrect).length;
+  return {
+    total: values.length,
+    first,
+    ratio: values.length ? first / values.length : 0,
+    allCorrect: values.length > 0 && values.every((a) => a.correct),
+  };
+}
 export const normalize = (s: string) =>
   s
     .normalize("NFD")
@@ -35,6 +49,7 @@ export function complete(u: Learner, l: LessonRef) {
 }
 export function evidence(u: Learner, l: LessonRef) {
   const r = u.v2?.lessons[l.id],
+    review = reviewResult(r),
     answers = Object.values(r?.answers || {}),
     checked = answers.length,
     first = answers.filter((a) => a.firstCorrect).length;
@@ -45,11 +60,9 @@ export function evidence(u: Learner, l: LessonRef) {
     reviewed: !!r?.reviewedAt,
     mastered:
       !!r?.completedAt &&
-      Object.keys(r.reviewAnswers || {}).length >= 3 &&
-      Object.values(r.reviewAnswers || {}).filter((a) => a.firstCorrect)
-        .length /
-        Object.keys(r.reviewAnswers || {}).length >=
-        0.8 &&
+      review.total >= 3 &&
+      review.allCorrect &&
+      review.ratio >= REVIEW_PASS_RATIO &&
       !!r.reviewedAt,
   };
 }
@@ -73,11 +86,23 @@ export function answer(
     at: new Date().toISOString(),
     firstCorrect: previous ? previous.firstCorrect : correct,
   } satisfies Answer;
+  recordActivity(u);
 }
 export function finish(u: Learner, id: string) {
   const r = record(u, id);
   r.completedAt ??= new Date().toISOString();
-  r.reviewAt = new Date(Date.now() + 86400000).toISOString();
+  if (r.reviewStage === undefined) r.reviewStage = r.reviewedAt ? 1 : 0;
+  if (!r.reviewAt)
+    r.reviewAt = new Date(Date.now() + DAY_MS).toISOString();
+}
+export function startReview(u: Learner, id: string) {
+  const r = record(u, id);
+  if (r.reviewStage === undefined) r.reviewStage = r.reviewedAt ? 1 : 0;
+  r.reviewIndex = 0;
+  r.reviewAnswers = {};
+  r.reviewWritten = {};
+  r.reviewStartedAt = new Date().toISOString();
+  delete r.reviewedAt;
 }
 export function due(u: Learner, lessons: LessonRef[]) {
   return lessons.filter((l) => {
@@ -95,6 +120,15 @@ export function nextLesson(u: Learner, lessons: LessonRef[]) {
 }
 export const levelNames: Record<string, string> = {
   Старт: "С полного нуля",
+  "Первые фразы": "Первые фразы: происхождение, состояние, артикли и отрицание",
+  "Повседневная жизнь":
+    "Повседневная жизнь: семья, распорядок, предпочтения, числа и время",
+  Самостоятельность:
+    "Самостоятельность в Бразилии: кафе, покупки, город, здоровье, сообщения",
+  "Истории и планы": "Истории и планы: будущее, прошлое, сравнения и условия",
+  "Связная речь":
+    "Связная речь и письменные задачи: связки, мнение, письмо, изложение и разговор",
+  // Плановые CEFR-ступени для будущих утверждённых packs; в витрине уроков не используются.
   A1: "Первые разговоры",
   A2: "Самостоятельно в быту",
   B1: "Разговор на знакомые темы",
@@ -107,19 +141,38 @@ export function estimate(minutes: number, hours: [number, number]) {
   return hours.map((h) => Math.ceil(h / daily / 30)) as [number, number];
 }
 
-export function finishReview(u: Learner, id: string) {
+export function finishReview(u: Learner, id: string, complete: boolean) {
   const r = record(u, id),
-    values = Object.values(r.reviewAnswers || {});
+    now = Date.now(),
+    scheduled = Date.parse(r.reviewAt || ""),
+    started = Date.parse(r.reviewStartedAt || "");
   if (
+    !complete ||
     !r.completedAt ||
     !r.reviewAt ||
-    Date.parse(r.reviewAt) > Date.now() ||
+    !(scheduled <= now) ||
     !r.reviewStartedAt ||
-    Date.parse(r.reviewStartedAt) < Date.parse(r.reviewAt) ||
-    values.length < 3 ||
-    values.some((a) => !a.correct)
+    !Number.isFinite(started) ||
+    started < scheduled
   )
     return;
-  r.reviewedAt = new Date().toISOString();
-  r.reviewAt = new Date(Date.now() + 7 * 86400000).toISOString();
+  const review = reviewResult(r);
+  if (
+    review.total < 3 ||
+    !review.allCorrect ||
+    review.ratio < REVIEW_PASS_RATIO
+  ) {
+    r.reviewStage = 0;
+    delete r.reviewedAt;
+    r.reviewAt = new Date(now + DAY_MS).toISOString();
+    return;
+  }
+  const previous = Math.max(0, r.reviewStage ?? (r.reviewedAt ? 1 : 0));
+  const days =
+    REVIEW_INTERVALS_DAYS[
+      Math.min(previous, REVIEW_INTERVALS_DAYS.length - 1)
+    ];
+  r.reviewStage = Math.min(previous + 1, REVIEW_INTERVALS_DAYS.length);
+  r.reviewedAt = new Date(now).toISOString();
+  r.reviewAt = new Date(now + days * DAY_MS).toISOString();
 }

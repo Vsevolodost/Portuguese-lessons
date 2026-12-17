@@ -151,6 +151,49 @@
       throw fail(503, 'Не удалось обновить профиль.');
     clearAvatar(); return avatar(new URL('/api/avatar?meta=1', location.origin), 'GET', {});
   }
+  async function chatPractice(s, body, method, signal) {
+    if (recovery) throw fail(403, 'Сначала установи новый пароль.');
+    if (method !== 'POST') throw fail(405, 'Используй POST.');
+    if (!body || body.mode !== 'practice' || body.language !== 'pt-BR' ||
+        typeof body.lessonId !== 'string' || !/^[a-z0-9-]{1,60}$/.test(body.lessonId))
+      throw fail(400, 'Некорректный запрос разговорной практики.');
+    if (typeof body.question !== 'string' || !body.question.trim() || body.question.length > 1500)
+      throw fail(400, 'Сообщение должно содержать от 1 до 1500 символов.');
+    const history = Array.isArray(body.history) ? body.history.slice(-6).filter(m =>
+        m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string' && m.content.trim())
+      .map(m => ({ role: m.role, content: m.content.slice(0, 1800) })) : [];
+    const payload = { mode: 'practice', language: 'pt-BR', lessonId: body.lessonId,
+      question: body.question.trim(), history };
+    if (typeof body.lessonTitle === 'string') payload.lessonTitle = body.lessonTitle.slice(0, 160);
+    if (typeof body.lessonGoal === 'string') payload.lessonGoal = body.lessonGoal.slice(0, 400);
+    let response;
+    try {
+      response = await nativeFetch(String(config.supabaseUrl).replace(/\/+$/, '') + '/functions/v1/bora-chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', apikey: config.supabaseKey,
+          Authorization: 'Bearer ' + s.access_token },
+        body: JSON.stringify(payload),
+        ...(signal ? { signal } : {})
+      });
+    } catch {
+      throw fail(503, 'AI-помощник временно недоступен. Попробуй ещё раз позже.');
+    }
+    let data = null;
+    try { data = await response.json(); } catch {}
+    if (!response.ok) {
+      const safe = data && typeof data.error === 'string' && data.error.length <= 300 ? data.error : '';
+      if (response.status === 429) throw fail(429, safe || 'Слишком много запросов. Попробуй позже.');
+      if (response.status === 401 || response.status === 403)
+        throw fail(response.status, safe || 'Войди в аккаунт снова.');
+      if (response.status === 400 || response.status === 413)
+        throw fail(response.status, safe || 'Некорректный запрос разговорной практики.');
+      throw fail(503, 'AI-помощник временно не отвечает. Попробуй ещё раз позже.');
+    }
+    if (!data || !data.practice || typeof data.practice.say !== 'string' ||
+        typeof data.practice.translation !== 'string' || typeof data.practice.feedback !== 'string')
+      throw fail(503, 'AI-помощник вернул неожиданный ответ. Попробуй ещё раз.');
+    return data;
+  }
   async function handle(url, options) {
     const method = (options.method || 'GET').toUpperCase();
     let body = {};
@@ -161,12 +204,18 @@
     }
     if (url.pathname === '/api/config') return json({ ...config, authMode: 'server',
       emailAuthReady: true, googleAuthReady: true, emailConfirmationRequired: true,
-      speechProvider: 'browser', live: { enabled: false } });
+      speechProvider: 'browser', live: { enabled: false }, aiPractice: config.aiPractice === true });
     if (url.pathname.startsWith('/api/auth/')) return json(await auth(url.pathname.split('/').at(-1), body, method));
     if (url.pathname === '/api/progress') return json(await progress(body, method));
     if (url.pathname === '/api/avatar') return json(await avatar(url, method, body));
-    if (['/api/chat', '/api/exam-feedback'].includes(url.pathname)) {
+    if (url.pathname === '/api/chat') {
+      if (config.aiPractice !== true)
+        throw fail(503, 'AI-практика пока отключена. Продолжай занятия: объяснения, задания и аудио доступны.');
       const s = await identity();
+      return json(await chatPractice(s, body, method, options.signal));
+    }
+    if (url.pathname === '/api/exam-feedback') {
+      await identity();
       if (recovery) throw fail(403, 'Сначала установи новый пароль.');
       throw fail(503, 'AI-практика пока отключена. Продолжай занятия: объяснения, задания и аудио доступны.');
     }

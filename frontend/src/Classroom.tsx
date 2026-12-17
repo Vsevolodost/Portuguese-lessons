@@ -16,20 +16,23 @@ import {
 import { byId, lessons } from "./data";
 import {
   answer,
+  evidence,
   finish,
   finishReview,
   normalize,
   record,
+  startReview,
   state,
 } from "./domain";
 import { useLearner } from "./store";
+import { aiPracticeAvailable } from "./ai-practice.ts";
 
 import { stepsFor } from "./lesson-engine";
 export function Classroom() {
   const [params] = useSearchParams(),
     review = params.get("review") === "1";
   const { id = "" } = useParams(),
-    { user, update, saveError } = useLearner(),
+    { user, update, saveError, saveBlocked, reload, reloading } = useLearner(),
     navigate = useNavigate(),
     lesson = byId(id),
     steps = stepsFor(id),
@@ -46,27 +49,29 @@ export function Classroom() {
       r.reviewStartedAt &&
       Date.parse(r.reviewStartedAt) < Date.parse(r.reviewAt)
     )
-      update((u) => {
-        const v = record(u, id);
-        v.reviewIndex = 0;
-        v.reviewAnswers = {};
-        v.reviewWritten = {};
-        v.reviewStartedAt = new Date().toISOString();
-      });
+      update((u) => startReview(u, id));
   }, [id, review, user]);
   const activeIndex =
     (review
       ? user?.v2?.lessons[id]?.reviewIndex
       : user?.v2?.lessons[id]?.index) || 0;
+  const draftKey =
+      (review ? "review:" : "") + (steps[activeIndex]?.key || activeIndex),
+    savedDraft = user?.v2?.lessons[id]?.drafts[draftKey] || "",
+    wasReloading = useRef(reloading);
   useEffect(() => {
-    setText(
-      user?.v2?.lessons[id]?.drafts[
-        (review ? "review:" : "") + (steps[activeIndex]?.key || activeIndex)
-      ] || "",
-    );
+    setText(savedDraft);
     setPicked(null);
     setFeedback(null);
   }, [id, review, activeIndex]);
+  useEffect(() => {
+    if (wasReloading.current && !reloading) {
+      setText(savedDraft);
+      setPicked(null);
+      setFeedback(null);
+    }
+    wasReloading.current = reloading;
+  }, [reloading, savedDraft]);
   useLayoutEffect(() => {
     if (contentRef.current) contentRef.current.scrollTop = 0;
   }, [activeIndex]);
@@ -90,12 +95,12 @@ export function Classroom() {
       if (review) rec.reviewIndex = at;
       else rec.index = at;
       state(u).current = id;
-      if (
-        at === steps.length &&
-        steps.every((s, i) => stepSatisfied(s, i, rec, review))
-      ) {
-        if (review) finishReview(u, id);
-        else finish(u, id);
+      const complete = steps.every((s, i) =>
+        stepSatisfied(s, i, rec, review),
+      );
+      if (at === steps.length) {
+        if (review) finishReview(u, id, complete);
+        else if (complete) finish(u, id);
       }
     });
     setPicked(null);
@@ -103,7 +108,7 @@ export function Classroom() {
     setFeedback(null);
   }
   function submit() {
-    if (!step) return;
+    if (!step || saveBlocked) return;
     const correct =
       step.kind === "choice"
         ? picked === step.correct
@@ -126,7 +131,13 @@ export function Classroom() {
       step.kind === "writing" &&
       stepSatisfied(step, index, r, review),
     allAnswered = steps.every((s, i) => stepSatisfied(s, i, r, review));
+  const reviewValues = review ? Object.values(r?.reviewAnswers || {}) : [],
+    reviewFirst = reviewValues.filter((a) => a.firstCorrect).length,
+    passed = review
+      ? allAnswered && evidence(user, lesson).mastered
+      : allAnswered;
   function compareWriting() {
+    if (saveBlocked) return;
     update((u) => {
       const rec = record(u, id);
       const saved = review ? (rec.reviewWritten ??= {}) : (rec.written ??= {});
@@ -173,18 +184,34 @@ export function Classroom() {
           {done ? (
             <>
               <span className="eyebrow">
-                {allAnswered ? "Отличная работа" : "Первый проход завершён"}
+                {review
+                  ? passed
+                    ? "Отличная работа"
+                    : allAnswered
+                      ? "Повтор завершён"
+                      : "Повтор не завершён"
+                  : passed
+                    ? "Отличная работа"
+                    : "Первый проход завершён"}
               </span>
               <h1>
-                {allAnswered ? "Ты справился!" : "Вернёмся к пропущенному?"}
+                {passed
+                  ? review
+                    ? "Тема закреплена!"
+                    : "Ты справился!"
+                  : allAnswered
+                    ? "Есть над чем поработать"
+                    : "Вернёмся к пропущенному?"}
               </h1>
               <p>
-                {allAnswered
+                {passed
                   ? lesson.goal
-                  : "Пропущенные задания не считаются правильными ответами. Можно спокойно повторить их."}
+                  : allAnswered
+                    ? `Ты прошёл все задания, но с первой попытки верно ${reviewFirst} из ${reviewValues.length}. Закрепление пока не засчитано — следующий повтор назначен по графику.`
+                    : "Пропущенные задания не считаются правильными ответами. Можно спокойно повторить их."}
               </p>
               <div className="finish-actions">
-                {allAnswered && next && (
+                {passed && next && (
                   <Link className="button" to={"/lesson/" + next.id}>
                     Следующее занятие <ArrowRight />
                   </Link>
@@ -192,6 +219,7 @@ export function Classroom() {
                 {!allAnswered && (
                   <button
                     className="button"
+                    disabled={saveBlocked}
                     onClick={() => {
                       const first = steps.findIndex(
                         (s, i) => !stepSatisfied(s, i, r, review),
@@ -209,7 +237,7 @@ export function Classroom() {
                 <Link className="button button-secondary" to={"/speak/" + id}>
                   Ответить вслух
                 </Link>
-                {import.meta.env.VITE_GITHUB_PAGES !== "true" && (
+                {aiPracticeAvailable && (
                   <Link
                     className="button button-secondary"
                     to={"/conversation/" + id}
@@ -272,6 +300,7 @@ export function Classroom() {
                       <button
                         className="word-chip"
                         key={i}
+                        disabled={saveBlocked}
                         onClick={() => {
                           setText((t) => (t + " " + word).trim());
                           setFeedback(null);
@@ -283,6 +312,7 @@ export function Classroom() {
                   </div>
                   <button
                     className="text-link"
+                    disabled={saveBlocked}
                     onClick={() => {
                       setText("");
                       setFeedback(null);
@@ -305,7 +335,7 @@ export function Classroom() {
                             : "incorrect"
                           : "")
                       }
-                      disabled={feedback === true}
+                      disabled={feedback === true || saveBlocked}
                       key={i}
                       onClick={() => {
                         setPicked(i);
@@ -327,6 +357,7 @@ export function Classroom() {
                       lang="pt-BR"
                       rows={5}
                       maxLength={1200}
+                      readOnly={saveBlocked}
                       value={text}
                       onChange={(e) => {
                         setText(e.target.value);
@@ -368,6 +399,7 @@ export function Classroom() {
                   <input
                     lang="pt-BR"
                     autoComplete="off"
+                    readOnly={saveBlocked}
                     value={text}
                     onChange={(e) => {
                       setText(e.target.value);
@@ -379,7 +411,8 @@ export function Classroom() {
                       setFeedback(null);
                     }}
                     onKeyDown={(e) => {
-                      if (e.key === "Enter" && text.trim()) submit();
+                      if (!saveBlocked && e.key === "Enter" && text.trim())
+                        submit();
                     }}
                     placeholder="Напиши по-португальски"
                   />
@@ -415,16 +448,32 @@ export function Classroom() {
             </>
           )}
           {saveError && (
-            <p role="alert" className="inline-error">
-              {saveError}
-            </p>
+            <div role="alert" className="save-block">
+              <p>{saveError}</p>
+              {saveBlocked && (
+                <button
+                  type="button"
+                  className="button button-secondary"
+                  disabled={reloading}
+                  onClick={reload}
+                >
+                  {reloading
+                    ? "Загружаю сохранённые ответы…"
+                    : "Загрузить сохранённые ответы"}
+                </button>
+              )}
+            </div>
           )}
         </div>
       </main>
       {!done && (
         <footer className="classroom-footer">
           <div>
-            <button className="text-link" onClick={() => advance(true)}>
+            <button
+              className="text-link"
+              disabled={saveBlocked}
+              onClick={() => advance(true)}
+            >
               Пропустить
             </button>
             <span className="step-counter">
@@ -433,7 +482,9 @@ export function Classroom() {
             {step.kind === "writing" && !writingDone ? (
               <button
                 className="button"
-                disabled={!/[a-záéíóúãõâêôç]/i.test(text.trim())}
+                disabled={
+                  saveBlocked || !/[a-záéíóúãõâêôç]/i.test(text.trim())
+                }
                 onClick={compareWriting}
               >
                 Сравнить с образцом
@@ -442,14 +493,19 @@ export function Classroom() {
               <button
                 className="button"
                 disabled={
-                  step.kind === "choice" ? picked === null : !text.trim()
+                  saveBlocked ||
+                  (step.kind === "choice" ? picked === null : !text.trim())
                 }
                 onClick={submit}
               >
                 Проверить
               </button>
             ) : (
-              <button className="button" onClick={() => advance()}>
+              <button
+                className="button"
+                disabled={saveBlocked}
+                onClick={() => advance()}
+              >
                 Продолжить <ArrowRight />
               </button>
             )}

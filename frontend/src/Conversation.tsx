@@ -11,10 +11,11 @@ import { useLearner } from "./store";
 import { state } from "./domain";
 import { request } from "./api";
 import { Listen } from "./components";
+import { aiConsentStamp, hasAiConsent } from "./ai-consent.ts";
 export function Conversation() {
   const { id = "" } = useParams(),
     lesson = byId(id),
-    { user, update } = useLearner(),
+    { user, update, saveBlocked, saveError, reload, reloading } = useLearner(),
     [draft, setDraft] = useState(user?.v2?.conversations[id]?.draft || ""),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
@@ -45,7 +46,14 @@ export function Conversation() {
     return () => document.removeEventListener("visibilitychange", hide);
   }, []);
   const saved = user?.v2?.conversations[id],
-    messages = saved?.messages || [];
+    messages = saved?.messages || [],
+    consented = hasAiConsent(user),
+    savedDraft = saved?.draft || "";
+  const blockedRef = useRef(saveBlocked),
+    consentRef = useRef(consented),
+    wasReloading = useRef(reloading);
+  blockedRef.current = saveBlocked;
+  consentRef.current = consented;
   useEffect(() => {
     active.current = true;
     return () => {
@@ -58,9 +66,32 @@ export function Conversation() {
   useEffect(() => {
     end.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }, [messages.length]);
+  useEffect(() => {
+    if (!saveBlocked && consented) return;
+    mic.current?.cancel();
+    const controller = abort.current;
+    if (controller) {
+      abort.current = null;
+      controller.abort();
+      clearTimeout(requestTimer.current);
+      if (active.current) {
+        setBusy(false);
+        setError(
+          saveBlocked
+            ? "AI-запрос отменён: сохранение ответов приостановлено. Загрузи сохранённую версию и попробуй снова."
+            : "AI-разговор отключён. Запрос отменён.",
+        );
+      }
+    }
+  }, [saveBlocked, consented]);
+  useEffect(() => {
+    if (wasReloading.current && !reloading) setDraft(savedDraft);
+    wasReloading.current = reloading;
+  }, [reloading, savedDraft]);
   if (!lesson || !user) return <p>Выбери занятие для разговора.</p>;
   const listening = micState !== "idle";
   function rememberDraft(text: string) {
+    if (blockedRef.current || !consentRef.current) return;
     const bounded = text.slice(0, 1500);
     setDraft(bounded);
     update((u) => {
@@ -77,6 +108,7 @@ export function Conversation() {
       mic.current?.stop();
       return;
     }
+    if (saveBlocked || !consented) return;
     setError("");
     window.dispatchEvent(new Event("bora:stop-audio"));
     if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel();
@@ -111,13 +143,38 @@ export function Conversation() {
   }
   function cancelSend() {
     abort.current?.abort();
+    abort.current = null;
     clearTimeout(requestTimer.current);
     setBusy(false);
     setError("Запрос отменён. Текст ответа сохранён.");
   }
+  function enableAi() {
+    if (saveBlocked) return;
+    setError("");
+    update((u) => {
+      state(u).aiConsentAt = aiConsentStamp();
+    });
+  }
+  function disableAi() {
+    if (saveBlocked) return;
+    setError("");
+    update((u) => {
+      if (u.v2) delete u.v2.aiConsentAt;
+    });
+  }
   async function send() {
-    if (!draft.trim() || busy) return;
-    const text = draft.trim();
+    if (
+      !draft.trim() ||
+      busy ||
+      saveBlocked ||
+      !lesson ||
+      !user ||
+      !hasAiConsent(user)
+    )
+      return;
+    const text = draft.trim(),
+      lessonTitle = lesson.title,
+      lessonGoal = lesson.goal;
     setBusy(true);
     setError("");
     mic.current?.cancel();
@@ -141,13 +198,21 @@ export function Conversation() {
           mode: "practice",
           language: "pt-BR",
           lessonId: id,
+          lessonTitle,
+          lessonGoal,
           question: text,
           history: messages
             .slice(-6)
             .map((m) => ({ role: m.role, content: m.content })),
         },
       });
-      if (!active.current || controller.signal.aborted) return;
+      if (
+        !active.current ||
+        controller.signal.aborted ||
+        blockedRef.current ||
+        !consentRef.current
+      )
+        return;
       const p = result.practice;
       if (!p?.say)
         throw Error("Не удалось продолжить разговор. Попробуй ещё раз.");
@@ -185,7 +250,10 @@ export function Conversation() {
         );
     } finally {
       clearTimeout(deadline);
-      if (abort.current === controller && active.current) setBusy(false);
+      if (abort.current === controller) {
+        abort.current = null;
+        if (active.current) setBusy(false);
+      }
     }
   }
   return (
@@ -203,19 +271,39 @@ export function Conversation() {
         <h1>{lesson.title}</h1>
         <p>{lesson.legacy?.mission || lesson.goal}</p>
       </div>
+      {saveBlocked && (
+        <div className="save-block conversation-save-block" role="alert">
+          <p>
+            {saveError ||
+              "Сохранение ответов приостановлено. Загрузи сохранённую версию, чтобы продолжить разговор."}
+          </p>
+          <button
+            type="button"
+            className="button button-secondary"
+            disabled={reloading}
+            onClick={reload}
+          >
+            {reloading
+              ? "Загружаю сохранённые ответы…"
+              : "Загрузить сохранённые ответы"}
+          </button>
+        </div>
+      )}
       <div className="conversation-messages" role="log" aria-label="Разговор">
         {!messages.length && (
           <article className="message assistant">
             <strong>Давай попробуем вместе</strong>
             <p>
-              Напиши одну из фраз занятия. Я отвечу коротко, а если будет трудно
-              — объясню по-русски.
+              {consented
+                ? "Напиши одну из фраз занятия. Я отвечу коротко, а если будет трудно — объясню по-русски."
+                : "AI-разговор требует отдельного согласия. Посмотри, что важно знать, и включи его кнопкой ниже."}
             </p>
             <div className="conversation-starters">
               {lesson.legacy?.examples.slice(0, 2).map((e) => (
                 <button
                   className="word-chip"
                   key={e[0]}
+                  disabled={saveBlocked || !consented}
                   onClick={() => rememberDraft(e[0])}
                 >
                   {e[0]}
@@ -245,7 +333,41 @@ export function Conversation() {
         )}
         <div ref={end} />
       </div>
-      <form
+      {!consented ? (
+        <section className="ai-consent" aria-labelledby="ai-consent-title">
+          <h2 id="ai-consent-title">AI-разговор: что важно знать</h2>
+          <p>
+            Bora отправит выбранному AI-провайдеру твой текст, последние
+            сообщения этого диалога (до 6) и тему с целью урока. Email, имя
+            аккаунта и прогресс других уроков не отправляются.
+          </p>
+          <p>
+            AI может ошибаться и не оценивает произношение. Не вводи здесь
+            пароли, платёжные данные, документы или чужие личные данные.
+          </p>
+          <p>
+            Ответы сохраняются в твоём прогрессе. Согласие можно отозвать
+            кнопкой «Отключить AI».
+          </p>
+          {error && (
+            <p className="inline-error" role="alert">
+              {error}
+            </p>
+          )}
+          <div className="ai-consent-actions">
+            <button
+              type="button"
+              className="button"
+              disabled={saveBlocked}
+              onClick={enableAi}
+            >
+              <Send />
+              Включить AI-разговор
+            </button>
+          </div>
+        </section>
+      ) : (
+        <form
         className="conversation-composer"
         onSubmit={(e) => {
           e.preventDefault();
@@ -256,7 +378,7 @@ export function Conversation() {
         <textarea
           id="conversation-answer"
           ref={input}
-          readOnly={listening}
+          readOnly={listening || saveBlocked}
           value={draft}
           onChange={(e) => {
             setDraft(e.target.value);
@@ -278,7 +400,7 @@ export function Conversation() {
               "button button-secondary " + (listening ? "recording" : "")
             }
             type="button"
-            disabled={busy}
+            disabled={busy || (saveBlocked && !listening)}
             onClick={startMic}
           >
             {listening ? <Square /> : <Mic />}
@@ -292,7 +414,7 @@ export function Conversation() {
           </button>
           <button
             className="button"
-            disabled={busy || listening || !draft.trim()}
+            disabled={busy || listening || saveBlocked || !draft.trim()}
           >
             <Send />
             Отправить
@@ -314,12 +436,25 @@ export function Conversation() {
                 : "Слушаю до 20 секунд. Затем проверь текст и нажми «Отправить»."}
           </p>
         )}
+        <p className="ai-privacy-note">
+          Реплики, последние сообщения и тема урока уходят AI-провайдеру. Не
+          вводи личные данные.{" "}
+          <button
+            type="button"
+            className="text-link"
+            disabled={saveBlocked}
+            onClick={disableAi}
+          >
+            Отключить AI
+          </button>
+        </p>
         {error && (
           <p className="inline-error" role="alert">
             {error}
           </p>
         )}
-      </form>
+        </form>
+      )}
     </div>
   );
 }

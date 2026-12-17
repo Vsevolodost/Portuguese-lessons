@@ -1,4 +1,12 @@
-export type Level = "Старт" | "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
+import type { CourseStage } from "./course-stage";
+export type Level =
+  | CourseStage
+  | "A1"
+  | "A2"
+  | "B1"
+  | "B2"
+  | "C1"
+  | "C2";
 export type Word = {
   pt: string;
   ru: string;
@@ -122,6 +130,7 @@ export type LessonRecord = {
   completedAt?: string;
   reviewAt?: string;
   reviewedAt?: string;
+  reviewStage?: number;
   skillEvidence?: Record<string, { correct: number; total: number }>;
 };
 export type Learner = {
@@ -141,6 +150,8 @@ export type Learner = {
     >;
     lessons: Record<string, LessonRecord>;
     current?: string;
+    aiConsentAt?: string;
+    activity?: Record<string, number>;
     vocabulary: Record<
       string,
       { known: boolean; reviews: number; due: string }

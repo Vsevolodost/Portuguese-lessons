@@ -2,6 +2,7 @@ import rawLegacy from "./data/legacy.json";
 import rawCurriculum from "./data/curriculum.json";
 import rawPacks from "./data/packs.json";
 import type { LegacyLesson, LessonRef, Unit, Pack, Level } from "./types";
+import { stageForLesson } from "./course-stage";
 export const legacy = rawLegacy as unknown as LegacyLesson[];
 export const packs = rawPacks as unknown as Pack[];
 export const units = (rawCurriculum as unknown as Unit[]).map((u) => ({
@@ -11,13 +12,7 @@ export const units = (rawCurriculum as unknown as Unit[]).map((u) => ({
 export const lessons: LessonRef[] = legacy.map((l, i) => ({
   id: l.id,
   title: l.title,
-  level: (l.foundation
-    ? "Старт"
-    : i < 36
-      ? "A1"
-      : i < 44
-        ? "A2"
-        : "B1") as Level,
+  level: stageForLesson(i, !!l.foundation),
   kind: l.foundation ? "foundation" : "lesson",
   goal: l.foundation?.goal || l.scene,
   legacy: l,
@@ -52,5 +47,7 @@ for (const u of units)
         minutes: 20,
       });
 export const byId = (id: string) => lessons.find((l) => l.id === id);
-export const levels: Level[] = ["Старт", "A1", "A2", "B1", "B2", "C1", "C2"];
+// Только реально присутствующие в lessons ступени: будущие утверждённые packs
+// автоматически добавят свои уровни во вкладки Program и словарь.
+export const levels: Level[] = [...new Set(lessons.map((l) => l.level))];
 export const knownAudio: Record<string, string> = {};

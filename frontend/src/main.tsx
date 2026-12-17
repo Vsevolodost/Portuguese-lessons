@@ -19,6 +19,7 @@ import { Conversation } from "./Conversation";
 import { Classroom } from "./Classroom";
 import { Dashboard, Program, Dictionary, Progress, About, Page } from "./pages";
 import { Brand, PageHeading, Button } from "./components";
+import { aiPracticeAvailable } from "./ai-practice.ts";
 const client = new QueryClient();
 const pagesBase =
   import.meta.env.VITE_GITHUB_PAGES === "true"
@@ -86,7 +87,7 @@ function App() {
       <Route
         path="/conversation/:id"
         element={
-          import.meta.env.VITE_GITHUB_PAGES === "true" ? (
+          !aiPracticeAvailable ? (
             <Navigate to="/program" replace />
           ) : (
             <Conversation />

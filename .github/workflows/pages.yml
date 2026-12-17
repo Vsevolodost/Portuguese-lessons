@@ -30,6 +30,8 @@ jobs:
       - run: npm test
       - run: node --test pages-runtime.test.cjs
       - run: node scripts/build-github-pages.cjs
+        env:
+          BORA_AI_PRACTICE_ENABLED: ${{ vars.BORA_AI_PRACTICE_ENABLED }}
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
         with:
           path: outputs/github-pages

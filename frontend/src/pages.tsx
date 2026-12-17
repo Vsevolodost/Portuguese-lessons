@@ -10,7 +10,7 @@ import {
   MessageCircle,
 } from "lucide-react";
 import { Button, PageHeading, Shell, Listen } from "./components";
-import { levels, lessons } from "./data";
+import { byId, levels, lessons } from "./data";
 import {
   complete,
   due,
@@ -25,6 +25,19 @@ import type { Level } from "./types";
 import { ArrowRight, MapPin, RotateCcw } from "lucide-react";
 import stops from "./data/stops.json";
 import { practiceQueue } from "./Speaking";
+import { nextReviewLabel } from "./progress-format.ts";
+import { buildLearningMetrics } from "./learning-metrics.ts";
+import { buildDailyPlan } from "./daily-plan.ts";
+import { weekActivity } from "./activity.ts";
+import {
+  buildLegacyWordIndex,
+  legacyHistoryEntries,
+  legacyPersonalWords,
+  lessonDictionaryPairs,
+  mergeVocabulary,
+} from "./legacy-progress";
+const legacyWords = buildLegacyWordIndex(lessons);
+type DictionaryDeck = Level | "Сохранённые";
 export function Dashboard() {
   const { user } = useLearner();
   if (!user) return null;
@@ -41,6 +54,7 @@ export function Dashboard() {
   );
   const queue = practiceQueue(user),
     practice = queue[0] || next;
+  const plan = buildDailyPlan(user, lessons, mergeVocabulary(user, legacyWords));
   const stop =
     stops[next.id as keyof typeof stops] || stops[start < 4 ? "oi" : "nome"];
   const label = (index: number) => String(index + 1).padStart(2, "0");
@@ -97,35 +111,67 @@ export function Dashboard() {
           </Link>
         </div>
       </section>
-      <div className="atlas-tools">
-        <Link to={"/speak/" + practice.id}>
-          <Headphones />
+      <section className="daily-plan" aria-labelledby="daily-plan-title">
+        <div className="daily-plan-head">
           <div>
-            <b>Ответить вслух</b>
-            <small>{practice.title}</small>
+            <span className="eyebrow">Твой план</span>
+            <h2 id="daily-plan-title">На сегодня</h2>
           </div>
-          <ArrowUpRight />
-        </Link>
-        {review.length ? (
-          <Link to={"/lesson/" + review[0].id + "?review=1"}>
-            <RotateCcw />
-            <div>
-              <b>Пора повторить · {review.length}</b>
-              <small>{review[0].title}</small>
-            </div>
-            <ArrowUpRight />
+          <Link className="text-link" to="/progress">
+            Учебная сводка <ArrowUpRight />
           </Link>
+        </div>
+        {plan.tasks.length ? (
+          <div className="daily-plan-list">
+            {plan.tasks.map((task) => {
+              const Icon =
+                task.kind === "review"
+                  ? RotateCcw
+                  : task.kind === "lesson"
+                    ? Flag
+                    : task.kind === "words"
+                      ? BookOpen
+                      : Headphones;
+              return (
+                <Link
+                  key={task.kind}
+                  to={task.href}
+                  className={"daily-task daily-task-" + task.kind}
+                >
+                  <span className="daily-task-icon">
+                    <Icon size={22} aria-hidden="true" />
+                  </span>
+                  <span className="daily-task-copy">
+                    <span className="daily-task-kicker">{task.kicker}</span>
+                    <b>{task.title}</b>
+                    <small>{task.detail}</small>
+                  </span>
+                  {task.minutes !== null && (
+                    <span className="daily-task-time">
+                      ≈ {task.minutes} мин
+                    </span>
+                  )}
+                  <ArrowUpRight
+                    className="daily-task-arrow"
+                    size={18}
+                    aria-hidden="true"
+                  />
+                </Link>
+              );
+            })}
+          </div>
         ) : (
-          <Link to="/dictionary">
-            <BookOpen />
-            <div>
-              <b>Вспомнить слова</b>
-              <small>Карточки с озвучкой</small>
-            </div>
-            <ArrowUpRight />
-          </Link>
+          <div className="daily-plan-empty">
+            <p>
+              На сегодня плановых повторов нет. Можно выбрать тему по настроению
+              или послушать португальский.
+            </p>
+            <Link className="button button-secondary" to="/program">
+              Выбрать тему <ArrowRight />
+            </Link>
+          </div>
         )}
-      </div>
+      </section>
       <div className="atlas-heading">
         <h2>Маршрут занятий</h2>
         <Link className="text-link" to="/program">
@@ -205,7 +251,7 @@ export function Program() {
     <>
       <PageHeading
         title="Программа обучения"
-        description="Выбери уровень или найди слово, пример и правило во всём курсе."
+        description="Выбери ступень или найди слово, пример и правило во всём курсе."
       />
       <input
         className="phrase-search"
@@ -222,7 +268,7 @@ export function Program() {
         <div
           className="level-tabs"
           role="tablist"
-          aria-label="Уровень программы"
+          aria-label="Ступени программы"
         >
           {levels
             .filter((level) => lessons.some((l) => l.level === level))
@@ -243,7 +289,7 @@ export function Program() {
       )}
       <div className="section-heading">
         <div>
-          <span className="eyebrow">{term ? "Все уровни" : level}</span>
+          <span className="eyebrow">{term ? "Все ступени" : level}</span>
           <h2>{term ? "Результаты поиска" : levelNames[level]}</h2>
         </div>
         <span className="muted">
@@ -321,38 +367,45 @@ export function Program() {
 }
 export function Dictionary() {
   const { user, update } = useLearner(),
-    [level, setLevel] = useState<Level>("Старт"),
+    [deck, setDeck] = useState<DictionaryDeck>("Старт"),
     [index, setIndex] = useState(0),
     [flipped, setFlipped] = useState(false);
-  const all = Array.from(
-      new Map(
-        lessons
-          .filter((l) => l.level === level)
-          .flatMap((l) =>
-            (
-              l.legacy?.foundation?.words ||
-              l.legacy?.expansion?.words ||
-              l.legacy?.examples ||
-              []
-            ).map(
-              (w) => [w[0], { pt: w[0], ru: w[1], lesson: l.title }] as const,
-            ),
+  const personal = legacyPersonalWords(user, legacyWords),
+    vocabulary = mergeVocabulary(user, legacyWords),
+    all =
+      deck === "Сохранённые"
+        ? personal
+        : Array.from(
+            new Map(
+              lessons
+                .filter((l) => l.level === deck)
+                .flatMap((l) =>
+                  lessonDictionaryPairs(l).map(
+                    (w) =>
+                      [w[0], { pt: w[0], ru: w[1], lesson: l.title }] as const,
+                  ),
+                ),
+            ).values(),
           ),
-      ).values(),
-    ),
     queue = all.filter(
       (w) =>
-        !user?.v2?.vocabulary[w.pt]?.known ||
-        Date.parse(user.v2.vocabulary[w.pt].due) <= Date.now(),
+        !vocabulary[w.pt]?.known ||
+        Date.parse(vocabulary[w.pt].due) <= Date.now(),
     ),
     word = queue[index % Math.max(queue.length, 1)];
+  function choose(next: DictionaryDeck) {
+    setDeck(next);
+    setIndex(0);
+    setFlipped(false);
+  }
   function mark(known: boolean) {
     if (!word) return;
+    const previous = vocabulary[word.pt];
     update((u) => {
       const v = state(u).vocabulary;
       v[word.pt] = {
         known,
-        reviews: (v[word.pt]?.reviews || 0) + 1,
+        reviews: (previous?.reviews || 0) + 1,
         due: new Date(Date.now() + (known ? 3 : 0) * 86400000).toISOString(),
       };
     });
@@ -366,19 +419,25 @@ export function Dictionary() {
         description="По одной карточке за раз. Сначала вспомни значение, затем проверь себя."
       />
       <div className="level-tabs">
-        {levels.slice(0, 4).map((l) => (
+        {levels
+          .filter((l) => lessons.some((lesson) => lesson.level === l))
+          .map((l) => (
+            <button
+              aria-pressed={deck === l}
+              key={l}
+              onClick={() => choose(l)}
+            >
+              {l === "Старт" ? "Самые простые" : l}
+            </button>
+          ))}
+        {personal.length > 0 && (
           <button
-            aria-pressed={level === l}
-            key={l}
-            onClick={() => {
-              setLevel(l);
-              setIndex(0);
-              setFlipped(false);
-            }}
+            aria-pressed={deck === "Сохранённые"}
+            onClick={() => choose("Сохранённые")}
           >
-            {l === "Старт" ? "Самые простые" : l}
+            Сохранённые · {personal.length}
           </button>
-        ))}
+        )}
       </div>
       {word ? (
         <section className="flashcard">
@@ -423,7 +482,21 @@ export function Dictionary() {
 export function Progress() {
   const { user } = useLearner();
   if (!user) return null;
-  const done = lessons.filter((l) => complete(user, l)).length;
+  const vocabulary = mergeVocabulary(user, legacyWords),
+    metrics = buildLearningMetrics(user, lessons, vocabulary),
+    week = weekActivity(user),
+    done = metrics.completed,
+    history = legacyHistoryEntries(user),
+    personalCount = legacyPersonalWords(user, legacyWords).length,
+    percent = (value: number | null) =>
+      value === null ? "—" : Math.round(value * 100) + "%",
+    activeStages = metrics.stages.filter(
+      (stage) =>
+        stage.completed > 0 ||
+        stage.answered > 0 ||
+        stage.mastered > 0 ||
+        stage.reviewAnswered > 0,
+    );
   return (
     <>
       <PageHeading
@@ -445,7 +518,7 @@ export function Progress() {
           <p>
             Ситуаций с самооценкой —{" "}
             {Object.keys(user.v2?.speaking || {}).length} из {lessons.length}.
-            Последний ответ без подсказки —{" "}
+            Тем с серией самостоятельных ответов —{" "}
             {
               Object.values(user.v2?.speaking || {}).filter((x) => x.streak > 0)
                 .length
@@ -457,11 +530,187 @@ export function Progress() {
           </p>
         </div>
       </div>
+      <section
+        className="learning-summary"
+        aria-label="Учебная сводка по ответам и самооценке"
+      >
+        <div className="learning-summary-head">
+          <span className="eyebrow">Твой учебный профиль</span>
+          <h2>Что говорят твои ответы</h2>
+        </div>
+        <div className="metric-grid">
+          <article className="metric-card">
+            <span className="metric-label">Точность с первой попытки</span>
+            <strong>{percent(metrics.accuracy)}</strong>
+            <small>
+              {metrics.answered
+                ? `${metrics.firstCorrect} из ${metrics.answered} ответов`
+                : "Пока нет ответов для оценки"}
+            </small>
+          </article>
+          <article className="metric-card">
+            <span className="metric-label">Последние повторы: с первой попытки</span>
+            <strong>{percent(metrics.reviewAccuracy)}</strong>
+            <small>
+              {metrics.reviewAnswered
+                ? `${metrics.reviewFirstCorrect} из ${metrics.reviewAnswered} на повторе`
+                : "Данных о повторах пока нет"}
+            </small>
+          </article>
+          <article className="metric-card">
+            <span className="metric-label">Закреплено тем</span>
+            <strong>{metrics.mastered}</strong>
+            <small>подтверждено повтором спустя время</small>
+          </article>
+          <article className="metric-card">
+            <span className="metric-label">Пора повторить</span>
+            <strong>{metrics.dueReviews}</strong>
+            <small>из {metrics.completed} пройденных занятий</small>
+          </article>
+          <article className="metric-card">
+            <span className="metric-label">Слов знаю</span>
+            <strong>{metrics.vocabularyKnown}</strong>
+            <small>{metrics.vocabularyToReview} в очереди на повтор</small>
+          </article>
+          <article className="metric-card">
+            <span className="metric-label">Самостоятельная речь</span>
+            <strong>{metrics.speakingIndependent}</strong>
+            <small>
+              тем с серией · попыток самооценки: {metrics.speakingAttempts}
+            </small>
+          </article>
+        </div>
+        {activeStages.length > 0 && (
+          <div
+            className="stage-metrics"
+            role="group"
+            aria-label="Прогресс по ступеням"
+          >
+            {activeStages.map((stage) => (
+              <div className="stage-metric" key={stage.stage}>
+                <div className="stage-metric-head">
+                  <b>{stage.stage}</b>
+                  <span>
+                    {stage.completed} из {stage.total} пройдено ·{" "}
+                    {stage.mastered} закреплено
+                  </span>
+                </div>
+                <div className="stage-metric-bar" aria-hidden="true">
+                  <span
+                    style={{
+                      width:
+                        (stage.total
+                          ? (100 * stage.completed) / stage.total
+                          : 0) + "%",
+                    }}
+                  />
+                </div>
+                <span className="stage-accuracy">
+                  точность {percent(stage.accuracy)}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
+        <p className="muted metric-note">
+          Сводка считается по твоим ответам, повторам, словарю и самооценке
+          речи. Показатели повторов относятся к последнему сохранённому
+          повтору занятия; начало нового повтора очищает их до первых ответов.
+          Закрепление подтверждается успешным повтором и снимается в начале
+          следующего. Автоматический план повторов есть у занятий, завершённых
+          в новом интерфейсе. Это не оценка CEFR и не сертификат.
+        </p>
+      </section>
+      <section className="week-rhythm" aria-labelledby="week-rhythm-title">
+        <div className="week-rhythm-head">
+          <div>
+            <span className="eyebrow">Ритм недели</span>
+            <h2 id="week-rhythm-title">Сколько ты отвечаешь</h2>
+          </div>
+          <p>
+            <strong>{week.activeDays} из 7</strong> дней ·{" "}
+            <strong>{week.total}</strong> ответов
+          </p>
+        </div>
+        <div className="week-bars" role="list">
+          {week.days.map((day) => (
+            <div
+              className="week-day"
+              role="listitem"
+              key={day.date}
+              aria-label={`${day.label}, ${day.date}: ответов ${day.count}`}
+            >
+              <span className="week-count">{day.count || "—"}</span>
+              <div className="week-bar" aria-hidden="true">
+                <span
+                  style={{
+                    height: day.count
+                      ? Math.max(10, (100 * day.count) / Math.max(week.max, 1)) +
+                        "%"
+                      : "0%",
+                  }}
+                />
+              </div>
+              <span className="week-label">{day.label}</span>
+            </div>
+          ))}
+        </div>
+        <p className="muted week-note">
+          Учитываются сохранённые ответы в уроках и повторах; речь, письменные
+          работы без ответа и старая legacy-история не входят. Ритм помогает
+          видеть регулярность, а не сравнивать себя с другими.
+        </p>
+      </section>
+      {history.length > 0 && (
+        <section className="legacy-history" aria-label="История из прежней версии">
+          <span className="eyebrow">Сохранено из прежней версии</span>
+          <h2>Твоя история занятий</h2>
+          <p className="muted">
+            В истории — {history.length} последних ответов.
+            {personalCount > 0
+              ? " В разделе «Сохранённые» доступно слов: " +
+                personalCount +
+                "."
+              : ""}
+          </p>
+          <div>
+            {history.slice(0, 5).map((entry, i) => {
+              const lesson = byId(entry.lesson);
+              return (
+                <article
+                  className="progress-item"
+                  key={entry.at + "-" + i}
+                >
+                  <div>
+                    <h3>{lesson?.title || entry.lesson || "Занятие"}</h3>
+                    <p>
+                      {entry.correct ? "Верно" : "Стоит повторить"} ·{" "}
+                      {new Date(entry.at).toLocaleString("ru-RU", {
+                        day: "numeric",
+                        month: "short",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}
+                    </p>
+                    {entry.answer && (
+                      <p className="muted">Ответ: {entry.answer}</p>
+                    )}
+                  </div>
+                  <span className="status-chip">
+                    {entry.correct ? "Верно" : "Повторить"}
+                  </span>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      )}
       <div className="program-list">
         {lessons
           .filter((l) => complete(user, l) || user.v2?.lessons[l.id])
           .map((l) => {
             const e = evidence(user, l);
+            const nextReview = nextReviewLabel(user.v2?.lessons[l.id]?.reviewAt);
             return (
               <article className="progress-item" key={l.id}>
                 <div>
@@ -471,6 +720,7 @@ export function Progress() {
                       ? e.first + " из " + e.checked + " верно с первой попытки"
                       : "Нет новых ответов для оценки"}
                   </p>
+                  {nextReview && <p className="muted">{nextReview}</p>}
                 </div>
                 <span className="status-chip">
                   {e.mastered
@@ -502,9 +752,12 @@ export function About() {
       <section className="reading-panel">
         <h2>Открытый учебный проект</h2>
         <p>
-          Программа расширяется постепенно. Доступные занятия и план будущих
-          разделов отмечены отдельно. Прогресс в занятиях не является
-          сертификатом CEFR.
+          Программа расширяется постепенно. Доступные 52 занятия сгруппированы
+          по содержательным ступеням: «Старт», «Первые фразы», «Повседневная
+          жизнь», «Самостоятельность», «Истории и планы» и «Связная речь». Это
+          тематические разделы, а не оценка уровня CEFR. План будущих уровней
+          A1–C2 хранится отдельно и не считается готовыми уроками. Прогресс в
+          занятиях не является сертификатом CEFR или Celpe-Bras.
         </p>
         <h2>Аудио</h2>
         <p>

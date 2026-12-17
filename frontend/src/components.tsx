@@ -275,7 +275,7 @@ export function Shell({
   children: ReactNode;
   route?: string;
 }) {
-  const { user, saveError, reload } = useLearner();
+  const { user, saveError, reload, reloading } = useLearner();
   return (
     <>
       <header className="site-header">
@@ -286,7 +286,13 @@ export function Shell({
             Португальский · Бразилия
           </span>
           <ThemeToggle />
-          <a href="/#account" className="profile">
+          <a
+            href="/#account"
+            className="profile"
+            aria-label={
+              user?.name ? "Аккаунт и профиль: " + user.name : "Войти в аккаунт"
+            }
+          >
             <Avatar name={user?.name || "B"} />
             <span>{user?.name || "Войти"}</span>
           </a>
@@ -317,14 +323,16 @@ export function Shell({
           {saveError && (
             <div className="save-warning" role="alert">
               <span>{saveError}</span>
-              <button onClick={reload}>Загрузить ответы</button>
+              <button disabled={reloading} onClick={reload}>
+                {reloading ? "Загружаю…" : "Загрузить ответы"}
+              </button>
             </div>
           )}
           {children}
         </main>
       </div>
       <nav className="mobile-navigation">
-        {nav.slice(0, 4).map(([to, title, Icon]) => (
+        {nav.map(([to, title, Icon]) => (
           <Link
             to={to}
             key={to}
