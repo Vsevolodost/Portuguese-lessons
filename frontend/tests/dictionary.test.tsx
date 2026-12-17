@@ -2,10 +2,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { Dictionary } from "../src/pages.tsx";
+import { Shell } from "../src/components.tsx";
 
 const store = vi.hoisted(() => ({
   user: null as any,
   update: vi.fn(),
+  saveBlocked: false,
+  saveError: "",
+  reload: vi.fn(),
+  reloading: false,
 }));
 vi.mock("../src/store", () => ({ useLearner: () => store }));
 
@@ -38,6 +43,10 @@ beforeEach(() => {
   store.user = makeUser();
   store.update.mockReset();
   store.update.mockImplementation((fn: (u: any) => void) => fn(store.user));
+  store.saveBlocked = false;
+  store.saveError = "";
+  store.reloading = false;
+  store.reload = vi.fn();
 });
 afterEach(() => cleanup());
 
@@ -119,5 +128,31 @@ describe("Dictionary spaced vocabulary", () => {
     const entry = store.user.v2.vocabulary[word];
     expect(entry.known).toBe(false);
     expect(entry.stage).toBe(0);
+  });
+
+  it("blocks buttons and 1/2 shortcuts while saving is blocked and offers saving reload", () => {
+    store.saveBlocked = true;
+    store.saveError = "Не удалось сохранить ответ. Загрузите сохранённую версию, чтобы продолжить.";
+    render(
+      <MemoryRouter>
+        <Shell>
+          <Dictionary />
+        </Shell>
+      </MemoryRouter>,
+    );
+    expect(screen.getAllByRole("alert")).toHaveLength(1);
+    expect(screen.getByRole("alert").textContent).toContain("Не удалось сохранить ответ");
+    fireEvent.click(screen.getByRole("button", { name: "Показать перевод" }));
+    const again = screen.getByRole("button", { name: "Ещё повторю" }) as HTMLButtonElement;
+    const remember = screen.getByRole("button", { name: /Помню/ }) as HTMLButtonElement;
+    expect(again.disabled).toBe(true);
+    expect(remember.disabled).toBe(true);
+    fireEvent.click(again);
+    fireEvent.keyDown(window, { key: "1", code: "Digit1" });
+    fireEvent.keyDown(window, { key: "2", code: "Digit2" });
+    expect(store.update).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: /Помню/ })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Загрузить ответы" }));
+    expect(store.reload).toHaveBeenCalledTimes(1);
   });
 });

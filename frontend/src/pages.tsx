@@ -395,7 +395,7 @@ export function Program() {
   );
 }
 export function Dictionary() {
-  const { user, update } = useLearner(),
+  const { user, update, saveBlocked } = useLearner(),
     [deck, setDeck] = useState<DictionaryDeck>("Старт"),
     [index, setIndex] = useState(0),
     [flipped, setFlipped] = useState(false);
@@ -428,7 +428,7 @@ export function Dictionary() {
     setFlipped(false);
   }
   function mark(known: boolean) {
-    if (!word) return;
+    if (!word || saveBlocked) return;
     const previous = vocabulary[word.pt];
     update((u) => {
       const v = state(u).vocabulary;
@@ -452,6 +452,7 @@ export function Dictionary() {
         return;
       }
       if (!flipped) return;
+      if (saveBlocked) return;
       if (event.key === "1") {
         event.preventDefault();
         mark(false);
@@ -462,7 +463,7 @@ export function Dictionary() {
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [word, flipped, vocabulary, update]);
+  }, [word, flipped, vocabulary, update, saveBlocked]);
   return (
     <>
       <PageHeading
@@ -509,10 +510,10 @@ export function Dictionary() {
             <>
               <p className="flashcard-translation">{word.ru}</p>
               <div className="flashcard-actions">
-                <Button secondary onClick={() => mark(false)}>
+                <Button secondary disabled={saveBlocked} onClick={() => mark(false)}>
                   Ещё повторю
                 </Button>
-                <Button onClick={() => mark(true)}>
+                <Button disabled={saveBlocked} onClick={() => mark(true)}>
                   <Check />
                   Помню
                 </Button>
