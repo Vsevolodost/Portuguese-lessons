@@ -248,6 +248,13 @@ export function Program() {
     term ? indexByLesson[i].includes(term) : l.level === level,
   );
   const chosen = lessons.find((l) => l.id === selected);
+  const levelLessons = lessons.filter((l) => l.level === level),
+    completedInLevel = user
+      ? levelLessons.filter((l) => complete(user, l)).length
+      : 0,
+    levelPercent = levelLessons.length
+      ? Math.round((100 * completedInLevel) / levelLessons.length)
+      : 0;
   return (
     <>
       <PageHeading
@@ -297,6 +304,27 @@ export function Program() {
           <span role="status">Найдено занятий · {visible.length}</span>
         </span>
       </div>
+      {!term && user && levelLessons.length > 0 && (
+        <div className="program-progress">
+          <div className="program-progress-head">
+            <span>Пройдено в ступени «{level}»</span>
+            <b>
+              {completedInLevel} из {levelLessons.length}
+            </b>
+          </div>
+          <div
+            className="program-progress-track"
+            role="progressbar"
+            aria-label={`Пройдено занятий в ступени ${level}`}
+            aria-valuemin={0}
+            aria-valuemax={levelLessons.length}
+            aria-valuenow={completedInLevel}
+            aria-valuetext={`${completedInLevel} из ${levelLessons.length} занятий`}
+          >
+            <span style={{ width: levelPercent + "%" }} />
+          </div>
+        </div>
+      )}
       {!visible.length && (
         <p>
           Попробуй часть слова или{" "}

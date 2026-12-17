@@ -497,6 +497,38 @@ p {
   display: grid;
   gap: 12px;
 }
+.program-progress {
+  max-width: 680px;
+  margin: -10px 0 20px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.program-progress-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+  color: var(--ink);
+  font-size: 14px;
+}
+.program-progress-head b {
+  white-space: nowrap;
+}
+.program-progress-track {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--soft);
+}
+.program-progress-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width 0.2s ease;
+}
 .program-item {
   display: flex;
   align-items: center;
