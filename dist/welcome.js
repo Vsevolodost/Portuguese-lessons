@@ -6,23 +6,23 @@
 
   const SLIDES = [
     {
-      img: "copacabana",
-      pos: "center 58%",
+      img: "rio-panorama",
+      pos: "center 52%",
       title: ["BORA", "VIVER O", "BRASIL"],
       kicker: "БРАЗИЛИЯ · ПОРТУГАЛЬСКИЙ · PT-BR",
       heading: "Португальский, который звучит как жизнь",
       text: "Начни с первых фраз и дойди до разговоров о Рио, Салвадоре и повседневной Бразилии.",
     },
     {
-      img: "pelourinho",
-      pos: "center 46%",
+      img: "selaron",
+      pos: "center 44%",
       title: ["FALE", "COM", "CONFIANÇA"],
       kicker: "СЛОВА · ФРАЗЫ · ЖИВАЯ РЕЧЬ",
       heading: "Говори без страха ошибиться",
       text: "Короткие уроки, настоящие ситуации и простая практика: от «Oi» до разговора о себе и своих планах.",
     },
     {
-      img: "amazonia",
+      img: "amazonia-aerial",
       pos: "center 55%",
       title: ["UMA", "VIAGEM", "QUE FICA"],
       kicker: "КУЛЬТУРА · МУЗЫКА · ЛЮДИ",
@@ -37,7 +37,7 @@
     { id: "familia", photo: "pelourinho", title: "Рассказать о близких", pt: "Essa é minha família.", place: "Салвадор · Люди и дом", badge: "9 минут", desc: "Meu irmão и minha irmã — «мой брат» и «моя сестра». Форма зависит от предмета, поэтому слова сразу запоминаются вместе.", inside: ["Meu / minha и seu / sua", "Слова о семье и друзьях", "Как уточнить dele / dela"] },
     { id: "compras", photo: "saopaulo", title: "Купить нужное", pt: "Quanto custa? Aceita Pix?", place: "Сан-Паулу · Большой город", badge: "10 минут", desc: "Попросить нужный размер и цвет, спросить о цене и оплате. В Бразилии часто спрашивают Aceita Pix? — принимаете Pix?", inside: ["Quero и мягкое Queria", "Цвет, размер и слово tamanho", "Покупки без лишних деталей"] },
     { id: "numeros", photo: "feijoada", title: "Числа и цена", pt: "Um café custa cinco reais.", place: "Вся Бразилия · Каждый день", badge: "8 минут", desc: "Маленький набор чисел от um до dez, вопрос Quanto custa? и слова real / reais. Этого достаточно, чтобы чувствовать себя уверенно у кассы.", inside: ["Числа 1–10", "Сколько стоит: Quanto custa?", "Real, reais и бразильский обед"] },
-    { id: "gostar", photo: "carnaval", title: "Рассказать, что нравится", pt: "Eu gosto de samba.", place: "Рио-де-Жанейро · Музыка", badge: "9 минут", desc: "Gostar de — «любить / нравиться». Eu gosto de café, eu gosto de samba, eu gosto de estudar. Маленькое de — мостик к тому, что вам нравится.", inside: ["Eu gosto de…", "Слияние de + o → do", "Музыка, еда и любимые занятия"] },
+    { id: "gostar", photo: "brasil-ilustracao", title: "Рассказать, что нравится", pt: "Eu gosto de samba.", place: "Рио-де-Жанейро · Музыка", badge: "9 минут", desc: "Gostar de — «любить / нравиться». Eu gosto de café, eu gosto de samba, eu gosto de estudar. Маленькое de — мостик к тому, что вам нравится.", inside: ["Eu gosto de…", "Слияние de + o → do", "Музыка, еда и любимые занятия"] },
     { id: "origem", photo: "brasilia", title: "Сказать, откуда ты", pt: "Eu sou da Rússia. E você?", place: "Бразилиа · Знакомство", badge: "8 минут", desc: "Sou de… — «Я из…». Перед словом Rússia появляется a, и de + a сливаются в da: eu sou da Rússia. С Москвой артикль не нужен: sou de Moscou.", inside: ["Sou de / sou da", "Страны, города и национальности", "Как спросить E você?"] },
     { id: "opiniao", photo: "iguacu", title: "Выразить мнение", pt: "Na minha opinião…", place: "Игуасу · Смелая речь", badge: "11 минут", desc: "Не просто сказать, а объяснить: Na minha opinião… Acho que… Por outro lado… Позиция, причина и пример — коротко и по делу.", inside: ["Na minha opinião и acho que", "Причина и пример", "Por outro lado — другая точка зрения"] },
   ];

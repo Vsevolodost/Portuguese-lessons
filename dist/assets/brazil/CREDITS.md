@@ -13,3 +13,7 @@
 | feijoada.jpg | Melsj | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Feijoada_%C3%A0_brasileira_1.jpg) |
 | carnaval.jpg | Fernando Frazão/Agência Brasil | [CC BY 3.0 br](https://creativecommons.org/licenses/by/3.0/br/deed.en) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Desfile_Portela_2014_(906185).jpg) |
 | cafe.jpg | Knase | [CC BY 3.0 de](https://creativecommons.org/licenses/by/3.0/de/deed.en) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Fazenda_Da_Lagoa.jpg) |
+
+## Изображения, предоставленные владельцем (22.12.2026)
+
+По решению владельца к уже используемым фото Wikimedia Commons добавлены 10 присланных изображений: `mapa-brasil.jpg` (иллюстрация-силуэт Бразилии), `brasil-ilustracao.jpg` (яркая иллюстрация «BRASIL»), `amazonia-aerial.jpg` (аэроснимок амазонских лесов), `bandeira.jpg` (флаг Бразилии), `noite-praia.jpg` (ночной пляж), `rio-panorama.jpg` (панорама Рио), `selaron.jpg` (лестница Селарона), `sugarloaf-cable.jpg` (канатная дорога и залив на закате), `sugarloaf-bay.jpg` (залив и Сахарная голова днём), `copacabana-dia.jpg` (Копакабана днём). Файлы уменьшены/перекодированы в JPEG для веба. Авторы и условия исходных изображений владельцем не указаны; перед публичным использованием стоит подтвердить их источник и права.
