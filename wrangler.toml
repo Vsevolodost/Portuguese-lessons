@@ -1,0 +1,13 @@
+name = "bora-portuguese"
+compatibility_date = "2026-12-22"
+
+[build]
+command = "node scripts/build-cloudflare.cjs"
+
+[assets]
+directory = "./outputs/github-pages"
+html_handling = "auto-trailing-slash"
+not_found_handling = "404-page"
+
+[observability]
+enabled = true

@@ -3,7 +3,7 @@ const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const root = path.resolve(__dirname, '..');
 const base = process.env.BORA_PAGES_BASE || '/Portuguese-lessons/';
-if (!/^\/[A-Za-z0-9_-]+\/$/.test(base)) throw Error('Expected a GitHub project path such as /Portuguese-lessons/');
+if (!/^\/(?:[A-Za-z0-9_-]+\/)?$/.test(base)) throw Error('Expected / or a GitHub project path such as /Portuguese-lessons/');
 const out = path.join(root, 'outputs', 'github-pages');
 const run = (file, args = [], cwd = root, env = process.env) => execFileSync(process.execPath, [file, ...args], { cwd, env, stdio: 'inherit' });
 run(path.join(root, 'scripts', 'build-course-frontend.cjs'));
