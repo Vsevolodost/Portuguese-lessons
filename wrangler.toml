@@ -1,13 +1,22 @@
 name = "bora-portuguese"
 compatibility_date = "2026-12-22"
+main = "worker/index.ts"
 
 [build]
 command = "node scripts/build-cloudflare.cjs"
 
 [assets]
 directory = "./outputs/github-pages"
+binding = "ASSETS"
 html_handling = "auto-trailing-slash"
 not_found_handling = "404-page"
+
+[vars]
+SUPABASE_URL = "https://nsvnptuxnmutwvmuczjm.supabase.co"
+SUPABASE_ANON_KEY = "sb_publishable_RvZxliGIORuLRqFrrxdCsQ_7E-UZIa2"
+BORA_AI_BASE_URL = "https://spiderssense.com/v1"
+BORA_AI_MODEL = "z-ai/glm-5.3-flash"
+BORA_AI_ALLOWED_ORIGINS = "https://bora-portuguese.ru,https://www.bora-portuguese.ru,https://bora-portuguese.vsevolod24.workers.dev,https://vsevolodost.github.io"
 
 [observability]
 enabled = true

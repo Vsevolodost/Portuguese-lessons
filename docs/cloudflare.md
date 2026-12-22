@@ -12,13 +12,19 @@ npm run build:cloudflare
 
 ## Деплой
 
-`wrangler.toml` описывает assets-only Worker `bora-portuguese` с каталогом `outputs/github-pages` и командой сборки. Нужен авторизованный Wrangler:
+`wrangler.toml` описывает Worker `bora-portuguese`: статические ассеты из `outputs/github-pages` и обработчик `POST /api/chat` (`worker/index.ts`). Нужен авторизованный Wrangler:
 
 ```powershell
 npx.cmd --yes wrangler@latest deploy
 ```
 
-Текущий тестовый адрес Worker: <https://bora-portuguese.vsevolod24.workers.dev/>. Он показывает тот же Bora; для входа и прогресса по-прежнему используется Supabase. `pages-config.js` на момент деплоя содержит `aiPractice:false`, пока AI-флаг не включён.
+Текущий тестовый адрес Worker: <https://bora-portuguese.vsevolod24.workers.dev/>. Он показывает тот же Bora; для входа и прогресса по-прежнему используется Supabase. `build:cloudflare` выставляет `aiPractice:true` и `chatBackend:"worker"` в `pages-config.js`; обычная GitHub Pages-сборка остаётся с `aiPractice:false`.
+
+### AI-практика на Cloudflare Worker
+
+`worker/index.ts` повторяет контракт `bora-chat`: проверяет JWT пользователя, арендует квоту через Supabase RPC `bora_chat_acquire` (таблица `bora_chat_reservations` уже существует в проекте), вызывает SpidersSense `z-ai/glm-5.3-flash`, разбирает `thinking/text` content blocks, возвращает JSON `{practice}` и освобождает lease. Секрет `BORA_AI_API_KEY` задаётся командой `npx.cmd --yes wrangler@latest secret put BORA_AI_API_KEY` и не хранится в репозитории. `pages-runtime.js` пропускает `/api/chat` к сети, когда `pages-config.js` содержит `chatBackend:"worker"`.
+
+Проверка Worker-тестами: `node --test cloudflare-worker.test.cjs` (4 теста: assets, OPTIONS/401/503, успешный acquire→provider→release с content blocks, 429 без вызова провайдера). После деплоя `GET /pages-config.js` отдал `aiPractice:true, chatBackend:"worker"`, `POST /api/chat` без токена вернул 401 JSON, `/learn/` и `/` — 200. Реальный smoke с авторизованным аккаунтом ещё нужен.
 
 ## Пользовательский домен
 

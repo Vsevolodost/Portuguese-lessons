@@ -21,7 +21,8 @@ const publicConfig = JSON.parse(fs.readFileSync(path.join(root, 'supabase-public
 const aiPractice = process.env.BORA_AI_PRACTICE_ENABLED === 'true';
 fs.writeFileSync(path.join(out, 'pages-config.js'), 'window.BORA_PAGES_CONFIG=' + JSON.stringify({
   supabaseUrl: publicConfig.supabaseUrl, supabaseKey: publicConfig.supabaseKey, base,
-  lessonCount: require('../course-content/lessons.json').length, aiPractice
+  lessonCount: require('../course-content/lessons.json').length, aiPractice,
+  ...(process.env.BORA_CLOUDFLARE_CHAT === 'true' ? { chatBackend: 'worker' } : {})
 }) + ';\n');
 const policy = `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: ${publicConfig.supabaseUrl}; media-src 'self' blob: data: ${publicConfig.supabaseUrl}; font-src 'self' data:; connect-src 'self' ${publicConfig.supabaseUrl}; object-src 'none'; base-uri 'self'; form-action 'self' ${publicConfig.supabaseUrl} https://accounts.google.com`;
 function rewrite(folder) {

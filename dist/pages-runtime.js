@@ -225,6 +225,7 @@
     // Intercept only Bora's existing same-origin API calls. Supabase traffic is untouched.
     const url = new URL(typeof input === 'string' ? input : input.url, location.href);
     if (url.origin !== location.origin || !url.pathname.startsWith('/api/')) return nativeFetch(input, options);
+    if (url.pathname === '/api/chat' && config.chatBackend === 'worker') return nativeFetch(input, options);
     try {
       if ((options.method || 'GET') !== 'GET' || !['/api/auth/session','/api/progress'].includes(url.pathname) || typeof setTimeout === 'undefined')
         return await handle(url, options);
