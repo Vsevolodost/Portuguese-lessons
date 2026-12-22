@@ -6,16 +6,16 @@
 
   const SLIDES = [
     {
-      img: "rio-panorama",
-      pos: "center 52%",
+      img: "cristo-redentor",
+      pos: "center 44%",
       title: ["BORA", "VIVER O", "BRASIL"],
       kicker: "БРАЗИЛИЯ · ПОРТУГАЛЬСКИЙ · PT-BR",
       heading: "Португальский, который звучит как жизнь",
       text: "Начни с первых фраз и дойди до разговоров о Рио, Салвадоре и повседневной Бразилии.",
     },
     {
-      img: "selaron",
-      pos: "center 44%",
+      img: "copacabana-aerea",
+      pos: "center 56%",
       title: ["FALE", "COM", "CONFIANÇA"],
       kicker: "СЛОВА · ФРАЗЫ · ЖИВАЯ РЕЧЬ",
       heading: "Говори без страха ошибиться",
