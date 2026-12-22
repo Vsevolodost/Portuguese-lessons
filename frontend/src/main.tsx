@@ -18,6 +18,7 @@ import { Speaking } from "./Speaking";
 import { LearnerProvider, useLearner } from "./store";
 import { Conversation } from "./Conversation";
 import { Classroom } from "./Classroom";
+import { AuthScreen } from "./AuthScreen";
 import { Dashboard, Program, Dictionary, Progress, About, Page } from "./pages";
 import { Brand, PageHeading, Button } from "./components";
 import { aiPracticeAvailable } from "./ai-practice.ts";
@@ -53,25 +54,7 @@ function App() {
         <p role="status">Открываем твои занятия…</p>
       </main>
     );
-  if (!user)
-    return (
-      <main className="loading-page">
-        <Brand />
-        <h1>Продолжим учиться?</h1>
-        <p>
-          {error ||
-            "Войди в свой аккаунт, чтобы открыть занятия и сохранить прогресс."}
-        </p>
-        {error && (
-          <button className="button" onClick={() => window.location.reload()}>
-            Повторить загрузку
-          </button>
-        )}
-        <a className="button" href={pagesBase + "#account/login"}>
-          Войти в Bora
-        </a>
-      </main>
-    );
+  if (!user) return <AuthScreen error={error} />;
   if (!user.onboarded) return <LegacySection route="start" />;
   return (
     <Routes>

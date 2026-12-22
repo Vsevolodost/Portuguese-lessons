@@ -8,7 +8,8 @@
     auth: { storage: sessionStorage, storageKey: 'bora.pages.auth.v1', persistSession: true,
       autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce' }
   });
-  const root = location.origin + config.base;
+  // Auth e-mail links and OAuth return to the React app, not to the public landing.
+  const root = location.origin + config.base + 'learn/';
   const fail = (status, error) => Object.assign(Error(error), { status });
   const json = (value, status = 200) => new Response(JSON.stringify(value), {
     status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }

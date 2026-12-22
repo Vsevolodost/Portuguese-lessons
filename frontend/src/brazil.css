@@ -270,3 +270,62 @@ p { line-height: 1.7; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* Auth screen — same editorial Brazilian language as the landing. */
+.auth-shell { min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(420px, .95fr); overflow-x: clip; background: var(--bg); color: var(--ink); }
+.auth-visual { position: relative; min-height: 100svh; padding: clamp(28px, 5vw, 74px); display: flex; align-items: flex-end; overflow: hidden; color: #fff; background: linear-gradient(180deg, rgba(7,28,22,.08), rgba(7,28,22,.86) 88%), url("/assets/brazil/copacabana-dia.jpg") center 55% / cover no-repeat; }
+.auth-visual::after { content: ""; position: absolute; right: -60px; top: -50px; width: 260px; height: 260px; border-radius: 50%; border: 1px solid rgba(245,200,77,.4); box-shadow: 0 0 0 32px rgba(245,200,77,.08); pointer-events: none; }
+.auth-visual-copy { position: relative; z-index: 1; max-width: 480px; }
+.auth-visual-copy .eyebrow { color: var(--sun, #f5c84d); }
+.auth-visual-copy h1 { font-family: var(--display); font-weight: 500; font-size: clamp(48px, 5.8vw, 86px); line-height: .94; letter-spacing: -.035em; margin-bottom: 18px; text-shadow: 0 4px 30px rgba(0,0,0,.25); }
+.auth-visual-copy p { color: rgba(255,255,255,.82); font-size: 14px; line-height: 1.6; max-width: 360px; margin: 0; }
+.auth-panel { min-height: 100svh; padding: clamp(26px, 5vw, 68px); display: flex; flex-direction: column; justify-content: center; background: radial-gradient(ellipse at 100% 0%, rgba(245,200,77,.24), transparent 52%), radial-gradient(ellipse at 0% 100%, rgba(230,107,71,.1), transparent 52%), var(--bg); }
+.auth-brand { margin-bottom: 24px; }
+.auth-card { width: 100%; max-width: 480px; padding: clamp(24px, 3.4vw, 38px); border: 1px solid var(--line); border-radius: 26px; background: var(--surface); box-shadow: 0 20px 55px rgba(64,44,20,.12); }
+.auth-switch { display: flex; pad: 0; padding: 4px; border-radius: 999px; background: rgba(15,61,50,.08); margin-bottom: 22px; }
+.auth-switch button { flex: 1; border: 0; padding: 10px 14px; border-radius: 999px; background: transparent; color: var(--muted); font-weight: 750; }
+.auth-switch button[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 4px 14px rgba(23,42,37,.1); }
+.auth-card h1 { font-family: var(--display); font-weight: 500; font-size: clamp(30px, 3vw, 40px); line-height: 1.02; margin-bottom: 8px; }
+.auth-lead { margin-bottom: 18px; font-size: 12.5px; line-height: 1.55; color: var(--muted); }
+.auth-form { display: grid; gap: 13px; }
+.auth-form label { display: grid; gap: 6px; font-size: 11.5px; font-weight: 800; color: var(--ink); }
+.auth-form input { width: 100%; border: 1px solid var(--line); border-radius: 13px; padding: 12px 14px; background: #fff9ef; color: #172a25; font: inherit; font-size: 15px; transition: border-color .2s, box-shadow .2s; }
+[data-theme="dark"] .auth-form input { background: #10261f; color: var(--ink); }
+.auth-form input:focus { outline: none; border-color: var(--coral); box-shadow: 0 0 0 4px rgba(230,107,71,.15); }
+.auth-form small { font-weight: 500; font-size: 10.5px; line-height: 1.4; color: var(--muted); }
+.auth-submit { width: 100%; margin-top: 4px; }
+.auth-error { margin: 0; padding: 10px 12px; border-radius: 12px; background: #fde8e3; color: #8f2720; font-size: 12px; line-height: 1.45; }
+.auth-message { margin: 0; padding: 10px 12px; border-radius: 12px; background: #e8f4e9; color: #1c5c3e; font-size: 12px; line-height: 1.45; }
+[data-theme="dark"] .auth-error { background: #4a2524; color: #ffb0a4; }
+[data-theme="dark"] .auth-message { background: #1e4232; color: #bce8d2; }
+.auth-or { display: flex; align-items: center; gap: 10px; margin: 16px 0 10px; color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.auth-or::before, .auth-or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.auth-google { width: 100%; margin-bottom: 10px; }
+.auth-link { border: 0; padding: 4px 0; background: none; color: var(--coral); font-weight: 750; font-size: 12.5px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.auth-link:hover { color: var(--ink); }
+.auth-note { margin: 14px 0 0; font-size: 12px; color: var(--muted); }
+.auth-links-row { display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-top: 14px; }
+.auth-footnote { margin: 22px 0 0; font-size: 10.5px; color: var(--muted); text-align: center; }
+
+/* Account dropdown in the React shell */
+.account-menu { position: relative; list-style: none; }
+.account-menu > summary { list-style: none; cursor: pointer; }
+.account-menu > summary::-webkit-details-marker { display: none; }
+.account-menu[open] > summary { background: var(--soft); }
+.account-pop { position: absolute; right: 0; top: calc(100% + 10px); z-index: 70; width: 220px; display: grid; gap: 4px; padding: 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); box-shadow: 0 18px 42px rgba(23,42,37,.18); }
+.account-pop strong { font-size: 13px; font-weight: 800; overflow-wrap: anywhere; }
+.account-pop small { color: var(--coral); font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 6px; }
+.account-pop button { border: 1px solid var(--line); border-radius: 999px; padding: 9px 12px; background: var(--bg); color: var(--ink); font-size: 12px; font-weight: 750; text-align: left; }
+.account-pop button:hover { background: var(--gold); color: #173e35; border-color: var(--gold); }
+
+@media (max-width: 900px) {
+  .auth-shell { grid-template-columns: 1fr; }
+  .auth-visual { min-height: 220px; padding: 24px 20px; background-position: center 58%; }
+  .auth-visual::after { width: 170px; height: 170px; right: -55px; top: -60px; }
+  .auth-visual-copy h1 { font-size: 43px; margin-bottom: 10px; }
+  .auth-visual-copy p { font-size: 12px; max-width: 300px; }
+  .auth-panel { min-height: 0; padding: 24px 16px 36px; justify-content: flex-start; }
+  .auth-card { max-width: none; border-radius: 22px; padding: 22px 18px; }
+  .auth-brand { margin-bottom: 16px; }
+  .auth-account-menu { right: -6px; }
+}

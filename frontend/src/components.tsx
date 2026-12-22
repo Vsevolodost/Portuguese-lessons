@@ -19,7 +19,7 @@ import {
   X,
   ArrowLeft,
 } from "lucide-react";
-import { audio } from "./api";
+import { audio, request } from "./api";
 import { useLearner } from "./store";
 export function Listen({
   text,
@@ -276,6 +276,13 @@ export function Shell({
   route?: string;
 }) {
   const { user, saveError, reload, reloading } = useLearner();
+  async function signOut() {
+    try {
+      await request("/api/auth/logout", { method: "POST", body: {} });
+    } finally {
+      window.location.reload();
+    }
+  }
   return (
     <>
       <header className="site-header">
@@ -286,16 +293,20 @@ export function Shell({
             Португальский · Бразилия
           </span>
           <ThemeToggle />
-          <a
-            href="/#account"
-            className="profile"
-            aria-label={
-              user?.name ? "Аккаунт и профиль: " + user.name : "Войти в аккаунт"
-            }
-          >
-            <Avatar name={user?.name || "B"} />
-            <span>{user?.name || "Войти"}</span>
-          </a>
+          <details className="account-menu">
+            <summary
+              className="profile"
+              aria-label={user?.name ? "Аккаунт и профиль: " + user.name : "Войти в аккаунт"}
+            >
+              <Avatar name={user?.name || "B"} />
+              <span>{user?.name || "Войти"}</span>
+            </summary>
+            <div className="account-pop">
+              <strong>{user?.name || "Ученик Bora"}</strong>
+              <small>Português do Brasil</small>
+              <button type="button" onClick={signOut}>Выйти из аккаунта</button>
+            </div>
+          </details>
         </div>
       </header>
       <div className="app-layout">
