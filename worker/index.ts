@@ -183,6 +183,8 @@ async function handleChat(req, env) {
 
 export async function handleRequest(req, env) {
   const url = new URL(req.url);
+  if (url.hostname === "www.bora-portuguese.ru")
+    return Response.redirect("https://bora-portuguese.ru" + url.pathname + url.search, 308);
   if (url.pathname === "/api/chat") return handleChat(req, env);
   if (env.ASSETS) return env.ASSETS.fetch(req);
   return new Response("Not found", { status: 404 });

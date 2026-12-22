@@ -1,6 +1,7 @@
 name = "bora-portuguese"
 compatibility_date = "2026-12-22"
 main = "worker/index.ts"
+workers_dev = true
 
 [build]
 command = "node scripts/build-cloudflare.cjs"
@@ -20,3 +21,11 @@ BORA_AI_ALLOWED_ORIGINS = "https://bora-portuguese.ru,https://www.bora-portugues
 
 [observability]
 enabled = true
+
+[[routes]]
+pattern = "bora-portuguese.ru"
+custom_domain = true
+
+[[routes]]
+pattern = "www.bora-portuguese.ru"
+custom_domain = true
