@@ -13,6 +13,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import "@fontsource-variable/manrope";
 import "./styles.css";
 import "./atlas.css";
+import "./brazil.css";
 import { Speaking } from "./Speaking";
 import { LearnerProvider, useLearner } from "./store";
 import { Conversation } from "./Conversation";

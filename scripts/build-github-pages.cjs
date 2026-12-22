@@ -17,6 +17,8 @@ fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
 fs.cpSync(path.join(root, 'dist'), out, { recursive: true, filter: source => source !== path.join(root, 'dist', 'learn') });
 fs.cpSync(path.join(root, 'outputs', 'bora-v2'), path.join(out, 'learn'), { recursive: true });
+// The travel-editorial welcome is the public root; the legacy #app remains available in dist for old tests/tools.
+fs.copyFileSync(path.join(out, 'welcome.html'), path.join(out, 'index.html'));
 const publicConfig = JSON.parse(fs.readFileSync(path.join(root, 'supabase-public.json'), 'utf8'));
 const aiPractice = process.env.BORA_AI_PRACTICE_ENABLED === 'true';
 fs.writeFileSync(path.join(out, 'pages-config.js'), 'window.BORA_PAGES_CONFIG=' + JSON.stringify({

@@ -1,0 +1,15 @@
+# Бразильские фотографии Bora — атрибуция
+
+Фотографии скачаны локально для редизайна из Wikimedia Commons (22.12.2026). Оригиналы и полные условия — по ссылкам. Изменения: уменьшены до 1280px и используются как фоны/иллюстрации.
+
+| Файл | Автор | Лицензия | Источник |
+|---|---|---|---|
+| copacabana.jpg | Ermell | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Rio_de_Janeiro_Copacabana-20110505-RM-100411.jpg) |
+| pelourinho.jpg | Matti Blume | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Largo_do_Pelourinho,_Salvador_20150719-DSC05452.JPG) |
+| amazonia.jpg | CIAT | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Amazon17_(5641020319).jpg) |
+| iguacu.jpg | Mariordo (Mario Roberto Durán Ortiz) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Aerial_Foz_de_Igua%C3%A7u_26_Nov_2005.jpg) |
+| brasilia.jpg | Tissiana de A. de Souza | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Catedral_Metropolitana_de_Brasilia.jpg) |
+| saopaulo.jpg | ProtoplasmaKid | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Vista_a%C3%A9rea_de_la_Avenida_Paulista_de_S%C3%A3o_Paulo_05.jpg) |
+| feijoada.jpg | Melsj | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Feijoada_%C3%A0_brasileira_1.jpg) |
+| carnaval.jpg | Fernando Frazão/Agência Brasil | [CC BY 3.0 br](https://creativecommons.org/licenses/by/3.0/br/deed.en) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Desfile_Portela_2014_(906185).jpg) |
+| cafe.jpg | Knase | [CC BY 3.0 de](https://creativecommons.org/licenses/by/3.0/de/deed.en) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Fazenda_Da_Lagoa.jpg) |
