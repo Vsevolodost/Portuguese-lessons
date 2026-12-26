@@ -57,3 +57,17 @@ test('available lessons never receive a CEFR code', async () => {
     assert.doesNotMatch(stageForLesson(i, !!content[i].foundation), /^(A1|A2|B1|B2|C1|C2)$/);
   }
 });
+
+test('landing stage slugs are unique and round-trip to the six content stages', async () => {
+  const { COURSE_STAGES, COURSE_STAGE_SLUGS, stageFromSlug, stageSlug } = await stageModule;
+  const slugs = COURSE_STAGES.map((stage) => stageSlug(stage));
+  assert.deepEqual(slugs, ['start', 'first-phrases', 'everyday', 'independence', 'stories-plans', 'connected-speech']);
+  assert.equal(new Set(slugs).size, 6);
+  for (const stage of COURSE_STAGES) {
+    const slug = COURSE_STAGE_SLUGS[stage];
+    assert.equal(stageFromSlug(slug), stage);
+  }
+  assert.equal(stageFromSlug('unknown'), null);
+  assert.equal(stageFromSlug(null), null);
+  assert.equal(stageSlug('A1'), null);
+});

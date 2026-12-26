@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { lessons } from "../src/data.ts";
+import { levelNames } from "../src/domain.ts";
 import { Program } from "../src/pages.tsx";
 
 const store = vi.hoisted(() => ({ user: null as any }));
@@ -27,9 +28,9 @@ function makeUser(completed: string[] = []) {
     },
   };
 }
-function tree() {
+function tree(initialEntries = ["/"]) {
   return (
-    <MemoryRouter>
+    <MemoryRouter initialEntries={initialEntries}>
       <Program />
     </MemoryRouter>
   );
@@ -64,5 +65,20 @@ describe("Program level progress", () => {
     render(tree());
     expect(screen.queryByRole("progressbar")).toBeNull();
     expect(screen.queryByText(/Пройдено в ступени/)).toBeNull();
+  });
+
+  it("opens the stage from a landing deep link and switches stages by tab", () => {
+    render(tree(["/program?stage=stories-plans"]));
+    const stories = screen.getByRole("tab", { name: "Истории и планы" });
+    expect(stories.getAttribute("aria-selected")).toBe("true");
+    expect(screen.getByRole("heading", { name: levelNames["Истории и планы"] })).toBeTruthy();
+    const storyLessons = lessons.filter((l) => l.level === "Истории и планы");
+    expect(screen.getByText(storyLessons[0].title)).toBeTruthy();
+    expect(screen.queryByText(startLessons[0].title)).toBeNull();
+    expect(screen.getByText(`0 из ${storyLessons.length}`)).toBeTruthy();
+    fireEvent.click(screen.getByRole("tab", { name: "Связная речь" }));
+    expect(screen.getByRole("tab", { name: "Связная речь" }).getAttribute("aria-selected")).toBe("true");
+    expect(screen.getByRole("heading", { name: levelNames["Связная речь"] })).toBeTruthy();
+    expect(screen.getByText(`0 из ${lessons.filter((l) => l.level === "Связная речь").length}`)).toBeTruthy();
   });
 });

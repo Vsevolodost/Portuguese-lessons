@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 import {
   BookOpen,
   Clock,
@@ -30,6 +30,7 @@ import { buildLearningMetrics } from "./learning-metrics.ts";
 import { buildDailyPlan } from "./daily-plan.ts";
 import { weekActivity } from "./activity.ts";
 import { nextVocabularyStatus } from "./vocabulary-schedule.ts";
+import { stageFromSlug, stageSlug } from "./course-stage.ts";
 import {
   buildLegacyWordIndex,
   legacyHistoryEntries,
@@ -237,8 +238,16 @@ const indexByLesson = lessons.map((l) =>
 export function Program() {
   const [query, search] = useState("");
   const term = normalize(query);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requestedStage = stageFromSlug(searchParams.get("stage"));
+  const [level, setLevel] = useState<Level>(requestedStage || "Старт");
+  useEffect(() => {
+    if (requestedStage) {
+      setLevel(requestedStage);
+      setSelected("");
+    }
+  }, [requestedStage]);
   const { user } = useLearner(),
-    [level, setLevel] = useState<Level>("Старт"),
     [selected, setSelected] = useState("");
   const previewRef = useRef<HTMLElement | null>(null);
   useEffect(() => {
@@ -288,6 +297,8 @@ export function Program() {
                 onClick={() => {
                   setLevel(l);
                   setSelected("");
+                  const slug = stageSlug(l);
+                  if (slug) setSearchParams({ stage: slug }, { replace: true });
                 }}
               >
                 {l}
