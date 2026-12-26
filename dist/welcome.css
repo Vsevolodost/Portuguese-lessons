@@ -139,7 +139,7 @@ button{cursor:pointer;border:0;background:none}
 .crumb{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--ink2);margin-bottom:20px;align-items:center}
 .crumb i{font-style:normal;opacity:.45}
 .dgrid{display:grid;grid-template-columns:1.1fr .95fr;gap:clamp(24px,4vw,54px);align-items:start}
-.dmain{position:relative;aspect-ratio:1.08;border-radius:20px;overflow:hidden;background:#d7c6a9;box-shadow:0 18px 44px rgba(23,42,37,.14)}
+.dmain{position:relative;aspect-ratio:4/5;border-radius:20px;overflow:hidden;background:#d7c6a9;box-shadow:0 18px 44px rgba(23,42,37,.14)}
 .dmain img{width:100%;height:100%;object-fit:cover}
 .dinfo{padding-top:8px}
 .dinfo .pt{font-family:"Fraunces",Georgia,serif;font-style:italic;color:var(--coral);font-size:19px;margin-bottom:8px}
@@ -147,6 +147,7 @@ button{cursor:pointer;border:0;background:none}
 .dinfo .lead{font-size:14.5px;line-height:1.7;color:var(--ink2);margin-bottom:20px}
 .facts{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
 .facts span{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid #eadcca;border-radius:999px;padding:8px 12px;font-size:11px;font-weight:750}
+.facts svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.8;flex:none}
 .inside{background:#fffaf1;border:1px solid #eadcca;border-radius:16px;padding:18px;margin-bottom:20px}
 .inside h2{font-size:14px;font-family:"Manrope Variable",sans-serif;font-weight:800;margin-bottom:10px}
 .inside ul{list-style:none;display:grid;gap:8px}
@@ -171,7 +172,7 @@ button{cursor:pointer;border:0;background:none}
   .grid{grid-template-columns:repeat(2,1fr)}
   .editorial{gap:30px}
   .mosaic{grid-template-columns:repeat(2,1fr)}.mosaic figure{aspect-ratio:1.2}
-  .dgrid{grid-template-columns:1fr}.dmain{aspect-ratio:1.7}.dmore-grid{grid-template-columns:repeat(2,1fr)}
+  .dgrid{grid-template-columns:1fr}.dmore-grid{grid-template-columns:repeat(2,1fr)}
 }
 @media (max-width:700px){
   .nav{height:66px;padding:0 16px}.brand{font-size:25px}.pillbtn{padding:8px 13px;font-size:12px}
@@ -188,7 +189,7 @@ button{cursor:pointer;border:0;background:none}
   .editorial{grid-template-columns:1fr;padding:36px 16px 58px;gap:24px}.editorial-photo{aspect-ratio:1.35;border-radius:16px}.editorial h2{font-size:32px}.editorial p{font-size:13px}.editorial blockquote{font-size:20px}
   .brasil-strip{padding:50px 16px 64px}.brasil-strip .sh h2{font-size:30px}.mosaic{grid-template-columns:1fr 1fr;gap:10px}.mosaic figure{border-radius:13px;aspect-ratio:1}.mosaic figcaption{left:11px;bottom:10px}.mosaic figcaption b{font-size:18px}.mosaic figcaption span{font-size:9.5px}
   .footer{padding:30px 16px 22px}.footer-brand{display:block}.footer-brand p{margin-top:12px}.footer-links{gap:14px 20px;font-size:11px;padding:18px 0}
-  .detail{padding:0 16px 50px}.detail-top{height:66px}.dinfo h1{font-size:33px}.dmain{aspect-ratio:1.2}.dmore-grid{grid-template-columns:1fr}.dmore{margin-top:32px}
+  .detail{padding:0 16px 50px}.detail-top{height:66px}.dinfo h1{font-size:33px}.dmore-grid{grid-template-columns:1fr}.dmore{margin-top:32px}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}

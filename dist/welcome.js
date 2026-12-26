@@ -1,5 +1,6 @@
 (() => {
   const photo = (name) => `assets/brazil/${name}.jpg`;
+  const routeArt = (name) => `assets/routes/${name}.webp`;
   const $ = (s) => document.querySelector(s);
   const $$ = (s) => [...document.querySelectorAll(s)];
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -32,14 +33,14 @@
   ];
 
   const ROUTES = [
-    { id: "oi", photo: "copacabana", title: "Первое приветствие", pt: "Oi! Tudo bem?", place: "Рио-де-Жанейро · Старт", badge: "7 минут", desc: "Поздороваться так, как здороваются в Бразилии: просто, тепло и без лишних слов. Oi и Olá — два обычных способа сказать «привет». В ответ достаточно сказать Oi или Olá.", inside: ["Когда говорить Oi, а когда Olá", "Как ответить на приветствие", "Первая короткая реплика на pt-BR"] },
-    { id: "cafe", photo: "cafe", title: "Заказать в кафе", pt: "Eu quero um café, por favor.", place: "Минас-Жерайс · Вкус Бразилии", badge: "8 минут", desc: "Заказать кофе и попросить без сахара: Eu quero — «я хочу», por favor — «пожалуйста», com açúcar / sem açúcar — «с сахаром / без сахара».", inside: ["Eu quero и вежливое por favor", "Вопрос Tem…? — «Есть…?»", "Локальные вкусы и напитки"] },
-    { id: "familia", photo: "pelourinho", title: "Рассказать о близких", pt: "Essa é minha família.", place: "Салвадор · Люди и дом", badge: "9 минут", desc: "Meu irmão и minha irmã — «мой брат» и «моя сестра». Форма зависит от предмета, поэтому слова сразу запоминаются вместе.", inside: ["Meu / minha и seu / sua", "Слова о семье и друзьях", "Как уточнить dele / dela"] },
-    { id: "compras", photo: "saopaulo", title: "Купить нужное", pt: "Quanto custa? Aceita Pix?", place: "Сан-Паулу · Большой город", badge: "10 минут", desc: "Попросить нужный размер и цвет, спросить о цене и оплате. В Бразилии часто спрашивают Aceita Pix? — принимаете Pix?", inside: ["Quero и мягкое Queria", "Цвет, размер и слово tamanho", "Покупки без лишних деталей"] },
-    { id: "numeros", photo: "feijoada", title: "Числа и цена", pt: "Um café custa cinco reais.", place: "Вся Бразилия · Каждый день", badge: "8 минут", desc: "Маленький набор чисел от um до dez, вопрос Quanto custa? и слова real / reais. Этого достаточно, чтобы чувствовать себя уверенно у кассы.", inside: ["Числа 1–10", "Сколько стоит: Quanto custa?", "Real, reais и бразильский обед"] },
-    { id: "gostar", photo: "brasil-ilustracao", title: "Рассказать, что нравится", pt: "Eu gosto de samba.", place: "Рио-де-Жанейро · Музыка", badge: "9 минут", desc: "Gostar de — «любить / нравиться». Eu gosto de café, eu gosto de samba, eu gosto de estudar. Маленькое de — мостик к тому, что вам нравится.", inside: ["Eu gosto de…", "Слияние de + o → do", "Музыка, еда и любимые занятия"] },
-    { id: "origem", photo: "brasilia", title: "Сказать, откуда ты", pt: "Eu sou da Rússia. E você?", place: "Бразилиа · Знакомство", badge: "8 минут", desc: "Sou de… — «Я из…». Перед словом Rússia появляется a, и de + a сливаются в da: eu sou da Rússia. С Москвой артикль не нужен: sou de Moscou.", inside: ["Sou de / sou da", "Страны, города и национальности", "Как спросить E você?"] },
-    { id: "opiniao", photo: "iguacu", title: "Выразить мнение", pt: "Na minha opinião…", place: "Игуасу · Смелая речь", badge: "11 минут", desc: "Не просто сказать, а объяснить: Na minha opinião… Acho que… Por outro lado… Позиция, причина и пример — коротко и по делу.", inside: ["Na minha opinião и acho que", "Причина и пример", "Por outro lado — другая точка зрения"] },
+    { id: "oi", alt: "Два друга машут друг другу на рассвете в Рио-де-Жанейро; в облачках — «Oi!» и «Tudo bem?»", title: "Первое приветствие", pt: "Oi! Tudo bem?", place: "Рио-де-Жанейро · Старт", badge: "7 минут", desc: "Поздороваться так, как здороваются в Бразилии: просто, тепло и без лишних слов. Oi и Olá — два обычных способа сказать «привет». В ответ достаточно сказать Oi или Olá.", inside: ["Когда говорить Oi, а когда Olá", "Как ответить на приветствие", "Первая короткая реплика на pt-BR"] },
+    { id: "cafe", alt: "Большая чашка кофе с сердечком из пенки, ветки кофе, сырные булочки и записка «Um café, por favor»", title: "Заказать в кафе", pt: "Eu quero um café, por favor.", place: "Минас-Жерайс · Вкус Бразилии", badge: "8 минут", desc: "Заказать кофе и попросить без сахара: Eu quero — «я хочу», por favor — «пожалуйста», com açúcar / sem açúcar — «с сахаром / без сахара».", inside: ["Eu quero и вежливое por favor", "Вопрос Tem…? — «Есть…?»", "Локальные вкусы и напитки"] },
+    { id: "familia", alt: "Семья из четырёх человек обнимается на улице Салвадора среди разноцветных домов Пелоуринью; облачко «Essa é minha família»", title: "Рассказать о близких", pt: "Essa é minha família.", place: "Салвадор · Люди и дом", badge: "9 минут", desc: "Meu irmão и minha irmã — «мой брат» и «моя сестра». Форма зависит от предмета, поэтому слова сразу запоминаются вместе.", inside: ["Meu / minha и seu / sua", "Слова о семье и друзьях", "Как уточнить dele / dela"] },
+    { id: "compras", alt: "Разноцветные пакеты с покупками и смартфон с QR-кодом Pix на фоне небоскрёбов Сан-Паулу; облачко «Aceita Pix?»", title: "Купить нужное", pt: "Quanto custa? Aceita Pix?", place: "Сан-Паулу · Большой город", badge: "10 минут", desc: "Попросить нужный размер и цвет, спросить о цене и оплате. В Бразилии часто спрашивают Aceita Pix? — принимаете Pix?", inside: ["Quero и мягкое Queria", "Цвет, размер и слово tamanho", "Покупки без лишних деталей"] },
+    { id: "numeros", alt: "Золотая монета с номиналом 5 реалов и вопросом «Quanto custa?» над прилавком с ананасом, бананами и манго; рядом монеты 1, 2 и 3", title: "Числа и цена", pt: "Um café custa cinco reais.", place: "Вся Бразилия · Каждый день", badge: "8 минут", desc: "Маленький набор чисел от um до dez, вопрос Quanto custa? и слова real / reais. Этого достаточно, чтобы чувствовать себя уверенно у кассы.", inside: ["Числа 1–10", "Сколько стоит: Quanto custa?", "Real, reais и бразильский обед"] },
+    { id: "gostar", alt: "Танцовщица самбы в коралловой юбке и музыканты с пандейру и кавакиньо на ночной сцене Рио; облачко «Eu gosto de samba»", title: "Рассказать, что нравится", pt: "Eu gosto de samba.", place: "Рио-де-Жанейро · Музыка", badge: "9 минут", desc: "Gostar de — «любить / нравиться». Eu gosto de café, eu gosto de samba, eu gosto de estudar. Маленькое de — мостик к тому, что вам нравится.", inside: ["Eu gosto de…", "Слияние de + o → do", "Музыка, еда и любимые занятия"] },
+    { id: "origem", alt: "Туристка с чемоданом и улыбающаяся бразильянка машут друг другу на фоне белых башен Национального конгресса в Бразилиа; облачка «Sou da Rússia» и «E você?»", title: "Сказать, откуда ты", pt: "Eu sou da Rússia. E você?", place: "Бразилиа · Знакомство", badge: "8 минут", desc: "Sou de… — «Я из…». Перед словом Rússia появляется a, и de + a сливаются в da: eu sou da Rússia. С Москвой артикль не нужен: sou de Moscou.", inside: ["Sou de / sou da", "Страны, города и национальности", "Как спросить E você?"] },
+    { id: "opiniao", alt: "Водопад Игуасу с радугой и путешественница с рюкзаком на смотровой площадке; облачка «Na minha opinião…», «Acho que…» и «Por outro lado…»", title: "Выразить мнение", pt: "Na minha opinião…", place: "Игуасу · Смелая речь", badge: "11 минут", desc: "Не просто сказать, а объяснить: Na minha opinião… Acho que… Por outro lado… Позиция, причина и пример — коротко и по делу.", inside: ["Na minha opinião и acho que", "Причина и пример", "Por outro lado — другая точка зрения"] },
   ];
 
   const ICON = {
@@ -131,7 +132,7 @@
   /* Cards */
   function cardHTML(route, i) {
     return `<article class="card" data-i="${i}" tabindex="0" role="button" aria-label="Открыть маршрут «${route.title}»">
-      <div class="im" style="background-image:url('${photo(route.photo)}')"></div>
+      <div class="im" style="background-image:url('${routeArt(route.id)}')"></div>
       <div class="shade"></div>
       <span class="badge">${route.badge}</span>
       <button class="heart" type="button" aria-pressed="false" aria-label="Сохранить маршрут «${route.title}»">${ICON.heart}</button>
@@ -187,7 +188,7 @@
     const more = ROUTES.filter((r) => r.id !== route.id).slice(0, 3);
     detailBody.innerHTML = `<div class="crumb"><a href="#">Bora</a><i>›</i><span>Маршруты</span><i>›</i><span>${route.place}</span></div>
       <div class="dgrid">
-        <div class="dmain"><img src="${photo(route.photo)}" alt="${route.title} — ${route.place}"></div>
+        <div class="dmain"><img src="${routeArt(route.id)}" alt="${route.title}. ${route.alt}" width="1200" height="1500" decoding="async"></div>
         <div class="dinfo">
           <div class="pt">${route.pt}</div>
           <h1 id="detail-title">${route.title}</h1>
@@ -197,7 +198,7 @@
           <a class="dcta" href="learn/#/lesson/${route.id}">Открыть урок в Bora ${ICON.arrow}</a>
         </div>
       </div>
-      <div class="dmore"><h2>Посмотреть другие маршруты</h2><div class="dmore-grid">${more.map((r) => `<a class="dmore-card" href="learn/#/lesson/${r.id}"><img src="${photo(r.photo)}" alt="" loading="lazy"><span><b>${r.pt}</b><small>${r.title} · ${r.badge}</small></span></a>`).join("")}</div></div>`;
+      <div class="dmore"><h2>Посмотреть другие маршруты</h2><div class="dmore-grid">${more.map((r) => `<a class="dmore-card" href="learn/#/lesson/${r.id}"><img src="${routeArt(r.id)}" alt="" width="1200" height="1500" loading="lazy"><span><b>${r.pt}</b><small>${r.title} · ${r.badge}</small></span></a>`).join("")}</div></div>`;
     detail.hidden = false;
     document.body.style.overflow = "hidden";
     detail.scrollTop = 0;
