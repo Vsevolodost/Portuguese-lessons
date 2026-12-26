@@ -219,14 +219,14 @@ export function ThemeToggle() {
 }
 export function Brand() {
   return (
-    <Link to="/" className="brand">
+    <a href="/" className="brand" aria-label="Bora — на главную">
       <span className="brand-symbol">
         <span />
       </span>
       <span>
         bora<span className="brand-caption">português do Brasil</span>
       </span>
-    </Link>
+    </a>
   );
 }
 const nav = [
