@@ -1,6 +1,6 @@
 # Bora на Cloudflare Workers Static Assets
 
-Сайт можно отдавать как статические ассеты Cloudflare Workers (бесплатный план) без изменения GitHub Pages-релиза.
+Основной сайт отдаётся как статические ассеты Cloudflare Workers (бесплатный план) вместе с API на `bora-portuguese.ru`. Прежний GitHub Pages-релиз отключён, его workflow удалён.
 
 ## Сборка
 
