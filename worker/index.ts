@@ -104,8 +104,11 @@ async function handleChat(req, env) {
   const apiKey = env.BORA_AI_API_KEY;
   const baseUrl = (env.BORA_AI_BASE_URL || "https://spiderssense.com/v1").replace(/\/+$/, "");
   const model = env.BORA_AI_MODEL || "z-ai/glm-5.3-flash";
+  const workersModel = env.BORA_WORKERS_AI_MODEL || "@cf/meta/llama-3.1-8b-instruct";
+  const hasWorkersAi = !!env.AI && typeof env.AI.run === "function";
+  const providerPreference = env.BORA_AI_PROVIDER || (hasWorkersAi ? "workers-ai" : "spiderssense");
   if (!supabaseUrl || !anonKey) return json(req, env, 503, { error: "Квота AI-практики пока не настроена." });
-  if (!apiKey) return json(req, env, 503, { error: "AI-помощник пока не настроен." });
+  if (!apiKey && !hasWorkersAi) return json(req, env, 503, { error: "AI-помощник пока не настроен." });
 
   let leaseId = "";
   try {
@@ -145,7 +148,8 @@ async function handleChat(req, env) {
     } catch {}
     if (controller.signal.aborted) return json(req, env, 503, { error: "Запрос отменён." });
     const timer = setTimeout(() => controller.abort(), timeoutMs);
-    const callProvider = async (messages, maxTokens) => {
+    const callOpenAiCompatible = async (messages, maxTokens) => {
+      if (!apiKey) throw new Error("PROVIDER_NOT_CONFIGURED");
       const response = await fetch(`${baseUrl}/chat/completions`, {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
@@ -158,17 +162,54 @@ async function handleChat(req, env) {
       if (!content.trim()) throw new Error("PROVIDER_EMPTY");
       return content;
     };
-    try {
-      const messages = buildPracticeMessages(input);
-      const first = await callProvider(messages, 900);
-      let practice;
+    const callWorkersAi = async (messages, maxTokens) => {
+      if (!hasWorkersAi) throw new Error("WORKERS_AI_UNAVAILABLE");
+      if (controller.signal.aborted) throw new Error("WORKERS_AI_ABORTED");
+      let onAbort;
+      const aborted = new Promise((_, reject) => {
+        onAbort = () => reject(new Error("WORKERS_AI_ABORTED"));
+        controller.signal.addEventListener("abort", onAbort, { once: true });
+      });
+      let data;
       try {
-        practice = parsePracticeReply(first);
+        data = await Promise.race([
+          env.AI.run(workersModel, { messages, max_tokens: maxTokens, temperature: 0.4 }),
+          aborted,
+        ]);
+      } finally {
+        controller.signal.removeEventListener("abort", onAbort);
+      }
+      const content = providerText(data?.choices?.[0]?.message?.content ?? data?.response ?? data?.result?.response);
+      if (!content.trim()) throw new Error("WORKERS_AI_EMPTY");
+      return content;
+    };
+    const preferred = providerPreference === "spiderssense"
+      ? [["spiderssense", callOpenAiCompatible], ["workers-ai", callWorkersAi]]
+      : [["workers-ai", callWorkersAi], ["spiderssense", callOpenAiCompatible]];
+    const providers = preferred.filter(([name]) => name === "workers-ai" ? hasWorkersAi : !!apiKey);
+    const practiceFrom = async (call, messages) => {
+      const first = await call(messages, 900);
+      try {
+        return parsePracticeReply(first);
       } catch (error) {
         if (!(error instanceof PracticeReplyError)) throw error;
-        const retry = await callProvider(retryPracticeMessages(messages, first), 900);
-        practice = parsePracticeReply(retry);
+        const retry = await call(retryPracticeMessages(messages, first), 900);
+        return parsePracticeReply(retry);
       }
+    };
+    try {
+      const messages = buildPracticeMessages(input);
+      let practice = null, lastError = null;
+      for (const [name, call] of providers) {
+        try {
+          practice = await practiceFrom(call, messages);
+          break;
+        } catch (error) {
+          lastError = error;
+          console.error("AI provider failed", name, error instanceof Error ? error.message : "unknown");
+        }
+      }
+      if (!practice) throw lastError || new Error("PROVIDER_NOT_CONFIGURED");
       return json(req, env, 200, { practice });
     } catch (error) {
       console.error("AI practice failed", error instanceof Error ? error.message : "unknown");

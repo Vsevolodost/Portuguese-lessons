@@ -17,10 +17,15 @@ SUPABASE_URL = "https://nsvnptuxnmutwvmuczjm.supabase.co"
 SUPABASE_ANON_KEY = "sb_publishable_RvZxliGIORuLRqFrrxdCsQ_7E-UZIa2"
 BORA_AI_BASE_URL = "https://spiderssense.com/v1"
 BORA_AI_MODEL = "z-ai/glm-5.3-flash"
+BORA_AI_PROVIDER = "workers-ai"
+BORA_WORKERS_AI_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
 BORA_AI_ALLOWED_ORIGINS = "https://bora-portuguese.ru,https://www.bora-portuguese.ru,https://bora-portuguese.vsevolod24.workers.dev,https://vsevolodost.github.io"
 
 [observability]
 enabled = true
+
+[ai]
+binding = "AI"
 
 [[routes]]
 pattern = "bora-portuguese.ru"

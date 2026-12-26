@@ -98,3 +98,69 @@ test('worker returns 429 when quota denies and never calls provider, with no lea
     globalThis.fetch = nativeFetch;
   }
 });
+
+test('worker uses the Workers AI binding without needing the paid provider key', async () => {
+  const { handleRequest } = await worker;
+  const calls = [], aiCalls = [];
+  const nativeFetch = globalThis.fetch;
+  globalThis.fetch = async (url) => {
+    const u = String(url);
+    calls.push(u);
+    if (u.endsWith('/bora_chat_acquire')) return new Response(JSON.stringify({ allowed: true, id: 'lease-free' }), { status: 200 });
+    if (u.endsWith('/bora_chat_release')) return new Response('null', { status: 200 });
+    throw new Error('unexpected fetch ' + u);
+  };
+  const freeEnv = {
+    ...env(), BORA_AI_API_KEY: '', BORA_AI_PROVIDER: 'workers-ai', BORA_WORKERS_AI_MODEL: '@cf/test/model',
+    AI: { run: async (model, input) => { aiCalls.push({ model, input }); return { response: [], choices: [{ message: { role: 'assistant', content: JSON.stringify(PRACTICE) } }] }; } },
+  };
+  try {
+    const response = await handleRequest(request('/api/chat'), freeEnv);
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), { practice: PRACTICE });
+    assert.equal(calls.length, 2);
+    assert.match(calls[0], /bora_chat_acquire$/);
+    assert.match(calls[1], /bora_chat_release$/);
+    assert.equal(aiCalls.length, 1);
+    assert.equal(aiCalls[0].model, '@cf/test/model');
+    assert.equal(aiCalls[0].input.messages.at(-1).content, 'Oi! Tudo bem?');
+    assert.ok(aiCalls[0].input.messages.some((m) => m.role === 'system'));
+    assert.equal(aiCalls[0].input.max_tokens, 900);
+  } finally {
+    globalThis.fetch = nativeFetch;
+  }
+});
+
+test('worker falls back to the configured compatible provider when Workers AI fails', async () => {
+  const { handleRequest } = await worker;
+  const calls = [], aiCalls = [];
+  const nativeFetch = globalThis.fetch, errorLog = console.error;
+  console.error = () => {};
+  globalThis.fetch = async (url, options = {}) => {
+    const u = String(url);
+    calls.push(u);
+    if (u.endsWith('/bora_chat_acquire')) return new Response(JSON.stringify({ allowed: true, id: 'lease-fallback' }), { status: 200 });
+    if (u.endsWith('/bora_chat_release')) return new Response('null', { status: 200 });
+    if (u === 'https://provider.test/v1/chat/completions') {
+      assert.equal(JSON.parse(options.body).model, 'test-model');
+      return new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify(PRACTICE) } }] }), { status: 200 });
+    }
+    throw new Error('unexpected fetch ' + u);
+  };
+  try {
+    const response = await handleRequest(request('/api/chat'), {
+      ...env(),
+      AI: { run: async () => { aiCalls.push('called'); throw new Error('AI_QUOTA_EXCEEDED'); } },
+    });
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), { practice: PRACTICE });
+    assert.equal(aiCalls.length, 1);
+    assert.equal(calls.length, 3);
+    assert.match(calls[0], /bora_chat_acquire$/);
+    assert.equal(calls[1], 'https://provider.test/v1/chat/completions');
+    assert.match(calls[2], /bora_chat_release$/);
+  } finally {
+    globalThis.fetch = nativeFetch;
+    console.error = errorLog;
+  }
+});
