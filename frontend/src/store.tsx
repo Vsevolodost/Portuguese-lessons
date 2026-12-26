@@ -31,7 +31,7 @@ function emptyLearner(): Learner {
     goal: "Общение с бразильцами",
     minutes: "30",
     experience: "С нуля",
-    onboarded: true,
+    onboarded: false,
   };
 }
 function reloadErrorMessage(error: unknown) {

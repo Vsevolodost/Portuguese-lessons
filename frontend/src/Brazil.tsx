@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Listen } from "./components";
+import { Listen, PageHeading } from "./components";
 import { byId } from "./data";
 import map from "./data/brazil.json";
 export function Brazil() {
@@ -9,10 +9,10 @@ export function Brazil() {
   const [pt, ru] = byId(city.id)!.legacy!.examples[0];
   return (
     <>
-      <Link className="text-link" to="/">
-        ← К занятиям
-      </Link>
-      <h1>Моя Бразилия</h1>
+      <PageHeading
+        title="Моя Бразилия"
+        description="Выбери город на карте и услышь, как звучит португальский в разных уголках страны."
+      />
       <div className="geo">
         <section>
           <div className="geo-tools">

@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "title": "Bora · тренажёр формата Celpe-Bras",
+  "writtenSeconds": 10800,
+  "oralSeconds": 1200,
+  "sources": {
+    "format": "https://www.gov.br/inep/pt-br/acesso-a-informacao/perguntas-frequentes/celpe-bras",
+    "citizenship": "https://www.gov.br/mj/pt-br/assuntos/seus-direitos/migracoes/naturalizacao/o-que-e-naturalizacao/naturalizacao-ordinaria/ter-capacidade-de-se-comunicar-em-lingua-portuguesa"
+  },
+  "tasks": [
+    {
+      "id": "video",
+      "type": "video",
+      "title": "1. Видео → письмо",
+      "ptTitle": "Uma praça para todos",
+      "prompt": "Você participa da associação de moradores da Vila Esperança. Depois de assistir à reportagem, escreva um e-mail à prefeitura solicitando apoio para a praça. Apresente a iniciativa, explique seus benefícios para diferentes moradores, indique necessidades concretas e convide um representante para a reunião. Não copie a reportagem: selecione informações úteis para seu objetivo.",
+      "help": "Ты представляешь объединение жителей. Напиши в мэрию: объясни пользу проекта, что ещё нужно и пригласи представителя на встречу.",
+      "check": [
+        "Письмо адресовано мэрии и содержит понятную просьбу.",
+        "Переданы польза проекта и конкретные потребности.",
+        "Указаны место и время встречи из видео.",
+        "Текст связный; факты не противоречат материалу."
+      ]
+    },
+    {
+      "id": "audio",
+      "type": "audio",
+      "title": "2. Аудио → сообщение",
+      "ptTitle": "Oficina de conserto e troca",
+      "prompt": "Uma amiga quer aprender a consertar roupas, mas acha que precisa comprar ferramentas e pagar uma taxa. Depois de ouvir o aviso, escreva uma mensagem para convidá-la. Corrija essas duas ideias, explique como se inscrever, o que levar e onde e quando será a atividade. Escolha um tom adequado a uma conversa entre amigos.",
+      "help": "Подруга думает, что нужны деньги и свои инструменты. Напиши ей сообщение с приглашением и исправь эти предположения.",
+      "check": [
+        "Сообщение обращено к подруге в подходящем тоне.",
+        "Верно объяснены стоимость и инструменты.",
+        "Переданы время, место, запись и что можно принести.",
+        "Сообщение понятно без повторения всего аудио."
+      ]
+    },
+    {
+      "id": "reading1",
+      "type": "text",
+      "title": "3. Чтение → обращение",
+      "ptTitle": "Biblioteca precisa de parceiros",
+      "prompt": "Você é voluntário da biblioteca Caminhos. Escreva uma carta aos comerciantes do bairro convidando-os a apoiar a iniciativa. Explique a importância do espaço, apresente as necessidades da campanha e proponha uma forma concreta de colaboração. Use as informações do texto sem simplesmente copiá-lo.",
+      "help": "От лица волонтёра обратись к местным предпринимателям. Объясни, зачем нужна библиотека и какую конкретную помощь она сейчас принимает.",
+      "check": [
+        "Понятны автор, адресаты и цель обращения.",
+        "Показана общественная польза библиотеки.",
+        "Не запрашиваются деньги, которых кампания не собирает.",
+        "Предложена конкретная помощь с опорой на исходный текст."
+      ]
+    },
+    {
+      "id": "reading2",
+      "type": "text",
+      "title": "4. Чтение → мнение",
+      "ptTitle": "Bicicleta: escolha individual ou assunto da cidade?",
+      "prompt": "O site de um jornal local abriu um espaço para leitores discutirem mobilidade. Escreva um texto de opinião para essa seção. Posicione-se sobre o papel da cidade no uso da bicicleta, dialogue com pelo menos dois argumentos apresentados no texto e proponha uma medida levando em conta pessoas com necessidades diferentes.",
+      "help": "Напиши мнение для местной газеты. Выбери позицию, обсуди минимум два аргумента из текста и предложи меру с учётом разных потребностей.",
+      "check": [
+        "Есть понятная позиция для читателей местной газеты.",
+        "Обсуждены минимум два аргумента исходного текста.",
+        "Предложена мера, учитывающая разные группы людей.",
+        "Текст связан логически, а не составлен из отдельных фраз."
+      ]
+    }
+  ],
+  "oral": [
+    {
+      "title": "Знакомство и повседневная жизнь",
+      "image": "oi",
+      "opening": "Conte um pouco sobre você e sua rotina. O que gosta de fazer no seu tempo livre?",
+      "topic": "Entrevista inicial: rotina, interesses, experiências e planos. Faça perguntas de acompanhamento com base no que a pessoa realmente disser."
+    },
+    {
+      "title": "Город и транспорт",
+      "image": "origem",
+      "opening": "Observe a imagem da cidade. Como você costuma se deslocar? O que poderia melhorar no transporte onde mora?",
+      "topic": "Mobilidade urbana: deslocamentos, transporte público, segurança e necessidades de diferentes pessoas. Explore opiniões e exemplos, sem testar fatos sobre a fotografia."
+    },
+    {
+      "title": "Соседи и общественная жизнь",
+      "image": "familia",
+      "opening": "Que atividades podem aproximar as pessoas de um bairro? Você já participou de alguma iniciativa parecida?",
+      "topic": "Convivência e participação comunitária: vizinhos, espaços públicos, ajuda mútua, experiências e argumentos."
+    },
+    {
+      "title": "Природа и туризм",
+      "image": "subjuntivo",
+      "opening": "Como receber visitantes e, ao mesmo tempo, cuidar da natureza? O que moradores e turistas podem fazer?",
+      "topic": "Turismo e ambiente: impactos, responsabilidades e propostas. Peça justificativas e exemplos, acolhendo pontos de vista diferentes."
+    }
+  ]
+}

@@ -240,21 +240,29 @@ function Avatar({ name }: { name: string }) {
   const [src, setSrc] = useState("");
   useEffect(() => {
     let alive = true;
-    fetch("/api/avatar?meta=1", {
-      credentials: "same-origin",
-      cache: "no-store",
-    })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((v) => {
-        if (alive && v?.avatar)
-          setSrc(
-            v.avatar.url ||
-              "/api/avatar?v=" + encodeURIComponent(v.avatar.updatedAt || ""),
-          );
+    function load() {
+      fetch("/api/avatar?meta=1", {
+        credentials: "same-origin",
+        cache: "no-store",
       })
-      .catch(() => {});
+        .then((r) => (r.ok ? r.json() : null))
+        .then((v) => {
+          if (alive)
+            setSrc(
+              v?.avatar
+                ? v.avatar.url ||
+                    "/api/avatar?v=" +
+                      encodeURIComponent(v.avatar.updatedAt || "")
+                : "",
+            );
+        })
+        .catch(() => {});
+    }
+    load();
+    window.addEventListener("bora:avatar-changed", load);
     return () => {
       alive = false;
+      window.removeEventListener("bora:avatar-changed", load);
     };
   }, []);
   return src ? (
@@ -304,6 +312,7 @@ export function Shell({
             <div className="account-pop">
               <strong>{user?.name || "Ученик Bora"}</strong>
               <small>Português do Brasil</small>
+              <Link to="/account" className="account-profile-link">Профиль и аккаунт</Link>
               <button type="button" onClick={signOut}>Выйти из аккаунта</button>
             </div>
           </details>

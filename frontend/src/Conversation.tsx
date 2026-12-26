@@ -32,11 +32,20 @@ export function Conversation() {
     const v = window.visualViewport;
     if (!v) return;
     const fit = () => {
-      if (viewport.current) viewport.current.style.height = v.height + "px";
+      const el = viewport.current;
+      if (!el) return;
+      const narrow = window.innerWidth <= 900;
+      const top = el.getBoundingClientRect().top + window.scrollY;
+      const reserve = narrow ? 86 : 30;
+      el.style.height = Math.max(380, Math.floor(v.height - top - reserve)) + "px";
     };
     fit();
     v.addEventListener("resize", fit);
-    return () => v.removeEventListener("resize", fit);
+    window.addEventListener("resize", fit);
+    return () => {
+      v.removeEventListener("resize", fit);
+      window.removeEventListener("resize", fit);
+    };
   }, []);
   useEffect(() => {
     const hide = () => {
@@ -64,6 +73,7 @@ export function Conversation() {
     };
   }, []);
   useEffect(() => {
+    if (!messages.length) return;
     end.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }, [messages.length]);
   useEffect(() => {

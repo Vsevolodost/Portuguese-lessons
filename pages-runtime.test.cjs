@@ -2,7 +2,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-function setup({ signedIn = true, conflict = false, aiPractice = false, aiHandler = null } = {}) {
+function setup({ signedIn = true, conflict = false, aiPractice = false, chatBackend = undefined, aiHandler = null } = {}) {
   const calls = [], writes = [], authOptions = [], identity = { count: 0 };
   const session = { user: { id: 'pupil-one', email: 'pupil@example.test' }, access_token: 'private-test-token' };
   const query = () => {
@@ -16,10 +16,10 @@ function setup({ signedIn = true, conflict = false, aiPractice = false, aiHandle
     sessionStorage: { marker: 'tab-only' },
     location: { origin: 'https://vsevolodost.github.io', href: 'https://vsevolodost.github.io/Portuguese-lessons/' },
     document: { addEventListener() {} }, window: {
-      BORA_PAGES_CONFIG: { supabaseUrl: 'https://project.supabase.co', supabaseKey: 'sb_publishable_test', base: '/Portuguese-lessons/', aiPractice },
+      BORA_PAGES_CONFIG: { supabaseUrl: 'https://project.supabase.co', supabaseKey: 'sb_publishable_test', base: '/Portuguese-lessons/', aiPractice, ...(chatBackend ? { chatBackend } : {}) },
       fetch: async (url, options) => {
         calls.push([url, options]);
-        if (String(url).includes('/functions/v1/bora-chat') && aiHandler) return aiHandler(url, options);
+        if ((String(url).includes('/functions/v1/bora-chat') || String(url) === '/api/chat') && aiHandler) return aiHandler(url, options);
         return new Response('{}');
       },
       BoraCreateSupabaseClient: (url, key, options) => { authOptions.push(options); return {
@@ -108,6 +108,38 @@ test('Opt-in Pages chat proxies only the validated practice payload with the use
     lessonTitle: 'Первое приветствие', lessonGoal: 'Поздороваться',
     history: [{ role: 'user', content: 'Oi' }, { role: 'assistant', content: 'Olá! Tudo bem?' }],
   });
+});
+
+test('Cloudflare Worker chat receives the signed-in bearer, same-origin URL and unchanged payload', async () => {
+  const seen = [];
+  const s = setup({ aiPractice: true, chatBackend: 'worker', aiHandler: async (url, options) => {
+    seen.push({ url: String(url), method: options.method, authorization: options.headers.get('Authorization'), contentType: options.headers.get('Content-Type'), body: options.body });
+    return new Response(JSON.stringify({ practice: { say: 'Oi! Tudo bem?', translation: 'Привет! Как дела?', feedback: 'Хорошо.' } }), { status: 200, headers: { 'content-type': 'application/json' } });
+  } });
+  const body = JSON.stringify({ mode: 'practice', language: 'pt-BR', lessonId: 'oi', question: 'Oi! Tudo bem?', history: [] });
+  const response = await s.fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Bora-CSRF': 'supabase-bearer' }, body });
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).practice.say, 'Oi! Tudo bem?');
+  assert.equal(seen.length, 1);
+  assert.equal(seen[0].url, '/api/chat');
+  assert.equal(seen[0].method, 'POST');
+  assert.equal(seen[0].authorization, 'Bearer private-test-token');
+  assert.equal(seen[0].contentType, 'application/json');
+  assert.equal(seen[0].body, body);
+  assert.ok(!seen[0].body.includes('private-test-token'));
+});
+
+test('Worker chat refuses anonymous and disabled releases before contacting the network', async () => {
+  const anonymous = setup({ signedIn: false, aiPractice: true, chatBackend: 'worker', aiHandler: async () => { throw Error('must not be called'); } });
+  const anonResponse = await anonymous.fetch('/api/chat', { method: 'POST', body: JSON.stringify({ mode: 'practice', language: 'pt-BR', lessonId: 'oi', question: 'Oi' }) });
+  assert.equal(anonResponse.status, 401);
+  assert.equal(anonymous.calls.length, 0);
+  const disabled = setup({ aiPractice: false, chatBackend: 'worker', aiHandler: async () => { throw Error('must not be called'); } });
+  const offResponse = await disabled.fetch('/api/chat', { method: 'POST', body: JSON.stringify({ mode: 'practice', language: 'pt-BR', lessonId: 'oi', question: 'Oi' }) });
+  assert.equal(offResponse.status, 503);
+  assert.match((await offResponse.json()).error, /отключена/);
+  assert.equal(disabled.identity.count, 0);
+  assert.equal(disabled.calls.length, 0);
 });
 
 test('Opt-in Pages chat validates input and requires a signed-in learner', async () => {

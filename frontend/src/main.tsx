@@ -7,6 +7,7 @@ import {
   Routes,
   Route,
   useParams,
+  useLocation,
   Navigate,
 } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -19,23 +20,16 @@ import { LearnerProvider, useLearner } from "./store";
 import { Conversation } from "./Conversation";
 import { Classroom } from "./Classroom";
 import { AuthScreen } from "./AuthScreen";
+import { Onboarding } from "./Onboarding";
+import { Account } from "./Account";
+import { Exam } from "./Exam";
 import { Dashboard, Program, Dictionary, Progress, About, Page } from "./pages";
 import { Brand, PageHeading, Button } from "./components";
 import { aiPracticeAvailable } from "./ai-practice.ts";
 const client = new QueryClient();
-const pagesBase =
-  import.meta.env.VITE_GITHUB_PAGES === "true"
-    ? import.meta.env.BASE_URL.replace(/learn\/$/, "")
-    : "/";
 function Lesson() {
   const { id } = useParams();
   return <Classroom key={id} />;
-}
-function LegacySection({ route }: { route: string }) {
-  React.useEffect(() => {
-    window.location.replace(pagesBase + "#" + route);
-  }, [route]);
-  return <p role="status">Открываем раздел…</p>;
 }
 function MissingPage() {
   return (
@@ -44,6 +38,13 @@ function MissingPage() {
       <Button to="/">К занятиям</Button>
     </Page>
   );
+}
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  React.useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+  return null;
 }
 function App() {
   const { user, loading, error } = useLearner();
@@ -55,10 +56,10 @@ function App() {
       </main>
     );
   if (!user) return <AuthScreen error={error} />;
-  if (!user.onboarded) return <LegacySection route="start" />;
+  if (!user.onboarded) return <Onboarding />;
   return (
     <Routes>
-      <Route path="/account" element={<LegacySection route="account" />} />
+      <Route path="/account" element={<Page><Account /></Page>} />
       <Route
         path="/brazil"
         element={
@@ -67,14 +68,17 @@ function App() {
           </Page>
         }
       />
-      <Route path="/exam" element={<LegacySection route="exam" />} />
+      <Route path="/exam" element={<Page><Exam /></Page>} />
+      <Route path="/start" element={<Navigate to="/account" replace />} />
       <Route
         path="/conversation/:id"
         element={
           !aiPracticeAvailable ? (
             <Navigate to="/program" replace />
           ) : (
-            <Conversation />
+            <Page>
+              <Conversation />
+            </Page>
           )
         }
       />
@@ -139,6 +143,7 @@ createRoot(document.getElementById("root")!).render(
       <Router
         basename={import.meta.env.VITE_GITHUB_PAGES === "true" ? "/" : "/learn"}
       >
+        <ScrollToTop />
         <LearnerProvider>
           <App />
         </LearnerProvider>

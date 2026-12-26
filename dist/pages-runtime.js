@@ -226,8 +226,18 @@
     // Intercept only Bora's existing same-origin API calls. Supabase traffic is untouched.
     const url = new URL(typeof input === 'string' ? input : input.url, location.href);
     if (url.origin !== location.origin || !url.pathname.startsWith('/api/')) return nativeFetch(input, options);
-    if (url.pathname === '/api/chat' && config.chatBackend === 'worker') return nativeFetch(input, options);
     try {
+      // The Cloudflare Worker owns /api/chat. It verifies the Supabase access token,
+      // so the tab must attach the short-lived bearer for this same-origin call.
+      if (url.pathname === '/api/chat' && config.chatBackend === 'worker') {
+        if (config.aiPractice !== true)
+          throw fail(503, 'AI-практика пока отключена. Продолжай занятия: объяснения, задания и аудио доступны.');
+        const s = await identity();
+        if (recovery) throw fail(403, 'Сначала установи новый пароль.');
+        const headers = new Headers(options.headers || {});
+        headers.set('Authorization', 'Bearer ' + s.access_token);
+        return await nativeFetch(input, { ...options, headers });
+      }
       if ((options.method || 'GET') !== 'GET' || !['/api/auth/session','/api/progress'].includes(url.pathname) || typeof setTimeout === 'undefined')
         return await handle(url, options);
       let timer;
