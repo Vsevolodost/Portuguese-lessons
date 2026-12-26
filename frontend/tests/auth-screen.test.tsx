@@ -72,4 +72,14 @@ describe("Bora React authentication screen", () => {
     expect(screen.getByRole("alert").textContent).toContain("не совпадают");
     expect(mocks.request).not.toHaveBeenCalled();
   });
+
+  it("offers only email/password and never renders the removed Google login", () => {
+    view();
+    expect(screen.getByRole("button", { name: "Войти" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /Google/i })).toBeNull();
+    expect(screen.queryByRole("form", { name: /Google/i })).toBeNull();
+    expect(screen.queryByText("или")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Забыл пароль" }));
+    expect(screen.getByRole("heading", { name: "Восстановить доступ" })).toBeTruthy();
+  });
 });

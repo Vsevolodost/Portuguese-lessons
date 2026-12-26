@@ -256,17 +256,5 @@
     }
     catch (error) { return json({ error: error.status ? error.message : 'Нет связи с сервисом. Попробуй ещё раз.' }, error.status || 503); }
   };
-  document.addEventListener('submit', async event => {
-    if (!event.target.matches?.('.google-signin-form')) return;
-    event.preventDefault();
-    const button = event.target.querySelector('button');
-    if (button) button.disabled = true;
-    const result = await client.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: root } });
-    if (result.error) {
-      if (button) button.disabled = false;
-      const output = document.querySelector('#server-feedback');
-      if (output) output.textContent = 'Не удалось открыть вход Google. Попробуй ещё раз.';
-    }
-  }, true);
   window.BoraPages = { root, base: config.base, avatarUrl: () => avatarUrl };
 })();

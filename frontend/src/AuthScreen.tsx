@@ -247,13 +247,9 @@ export function AuthScreen({
             </button>
           </form>
           {mode === "login" && (
-            <>
-              <div className="auth-or"><span>или</span></div>
-              <form className="google-signin-form" aria-label="Войти через Google">
-                <button className="button button-secondary auth-google" type="submit">Продолжить с Google</button>
-              </form>
+            <p className="auth-note">
               <button className="auth-link" type="button" onClick={() => changeMode("recover")}>Забыл пароль</button>
-            </>
+            </p>
           )}
           {mode === "register" && (
             <p className="auth-note">Уже есть аккаунт? <button className="auth-link" type="button" onClick={() => changeMode("login")}>Войти</button></p>
