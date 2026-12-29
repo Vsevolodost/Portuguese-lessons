@@ -40,8 +40,8 @@ export function AuthScreen({
       return;
     }
     if (mode === "register" || mode === "reset") {
-      if (password.length < 12 || password.length > 128) {
-        setError("Придумай пароль от 12 до 128 символов.");
+      if (password.length < 6 || password.length > 128) {
+        setError("Придумай пароль от 6 до 126 символов.");
         return;
       }
       if (password !== confirm) {
@@ -141,7 +141,7 @@ export function AuthScreen({
         : mode === "recover"
           ? "Укажи почту — пришлём код для нового пароля."
           : mode === "reset"
-            ? "Придумай новый пароль от 12 символов."
+            ? "Придумай новый пароль от 6 символов."
             : "Продолжим учиться? Войди, чтобы открыть занятия и сохранить прогресс.";
 
   return (
@@ -190,13 +190,13 @@ export function AuthScreen({
                   type="password"
                   name="password"
                   autoComplete={mode === "login" ? "current-password" : "new-password"}
-                  minLength={mode === "login" ? 1 : 12}
+                  minLength={mode === "login" ? 1 : 6}
                   maxLength={128}
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                 />
-                {(mode === "register" || mode === "reset") && <small>От 12 до 128 символов. Сохрани пароль у себя.</small>}
+                {(mode === "register" || mode === "reset") && <small>От 6 до 126 символов. Сохрани пароль у себя.</small>}
               </label>
             )}
             {(mode === "register" || mode === "reset") && (
@@ -206,7 +206,7 @@ export function AuthScreen({
                   type="password"
                   name="password-confirm"
                   autoComplete="new-password"
-                  minLength={12}
+                  minLength={6}
                   maxLength={128}
                   required
                   value={confirm}

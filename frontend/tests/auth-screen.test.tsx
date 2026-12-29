@@ -44,14 +44,14 @@ describe("Bora React authentication screen", () => {
       .mockResolvedValueOnce({ user: { id: "u2", email: "novo@example.org" } });
     fireEvent.click(screen.getByRole("tab", { name: "Регистрация" }));
     fill("Электронная почта", "novo@example.org");
-    fill("Пароль", "a-strong-password");
-    fill("Повтори пароль", "a-strong-password");
+    fill("Пароль", "abcdef");
+    fill("Повтори пароль", "abcdef");
     fireEvent.click(screen.getByRole("button", { name: "Создать аккаунт" }));
     await screen.findByRole("heading", { name: "Проверить почту" });
     expect(screen.getByRole("status").textContent).toContain("кодом");
     expect(mocks.request).toHaveBeenNthCalledWith(1, "/api/auth/register", {
       method: "POST",
-      body: { email: "novo@example.org", password: "a-strong-password" },
+      body: { email: "novo@example.org", password: "abcdef" },
     });
     fill("Код из письма", "123456");
     fireEvent.click(screen.getByRole("button", { name: "Подтвердить" }));
