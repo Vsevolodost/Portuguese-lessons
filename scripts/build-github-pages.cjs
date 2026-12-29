@@ -51,11 +51,11 @@ function rewrite(folder) {
         text = text.replace(injected, injected + '<link rel="icon" type="image/webp" href="' + base + 'assets/brazil-flag.webp"><script src="' + base + 'supabase-vendor.js"></script><script src="' + base + 'pages-config.js"></script><script src="' + base + 'pages-runtime.js"></script>');
       }
     }
-    if (entry.name === 'index.html') text = text.replace('pages-runtime.js', 'pages-runtime.js?v=map2-ai1');
     fs.writeFileSync(file, text);
   }
 }
 rewrite(out);
+require('./release-assets.cjs').prepareRelease(out, base);
 fs.writeFileSync(path.join(out, '.nojekyll'), '');
 for (const name of ['.env', '.env.bora-smoke', 'server.cjs', 'supabase-public.json']) {
   if (fs.existsSync(path.join(out, name))) throw Error('Unexpected non-public file: ' + name);
