@@ -3,6 +3,7 @@ node_modules/
 .env
 .env.*
 outputs/
+.tmp/
 
 dist/learn/
 frontend/*.tsbuildinfo
