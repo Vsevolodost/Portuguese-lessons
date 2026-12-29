@@ -41,7 +41,7 @@ export function AuthScreen({
     }
     if (mode === "register" || mode === "reset") {
       if (password.length < 6 || password.length > 128) {
-        setError("Придумай пароль от 6 до 126 символов.");
+        setError("Придумай пароль от 6 до128 символов.");
         return;
       }
       if (password !== confirm) {
@@ -196,7 +196,7 @@ export function AuthScreen({
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                 />
-                {(mode === "register" || mode === "reset") && <small>От 6 до 126 символов. Сохрани пароль у себя.</small>}
+                {(mode === "register" || mode === "reset") && <small>От 6 до128 символов. Сохрани пароль у себя.</small>}
               </label>
             )}
             {(mode === "register" || mode === "reset") && (
