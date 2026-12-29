@@ -4,6 +4,74 @@ import { ArrowRight, BookOpen, Clock, MessageCircle } from "lucide-react";
 import { PageHeading } from "./components";
 import { useLearner } from "./store";
 import exam from "./data/exam.json";
+import "./exam.css";
+
+function assetUrl(path: string) {
+  return new URL(`../${path}`, window.location.href).toString();
+}
+
+type ExamSourceData =
+  | { kind: "video" | "audio"; media: string; transcript: string; origin: string }
+  | { kind: "text"; text: string; origin: string };
+
+function ExamSource({ source }: { source: ExamSourceData }) {
+  const [attempt, setAttempt] = useState(0);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const retry = () => {
+    setLoadFailed(false);
+    setAttempt((value) => value + 1);
+  };
+
+  return (
+    <section className="exam-source" aria-label="Исходный материал задания">
+      <h3>Исходный материал</h3>
+      {source.kind === "video" && (
+        <video
+          key={attempt}
+          className="exam-source-media"
+          controls
+          playsInline
+          preload="metadata"
+          aria-label="Видео «Uma praça para todos»"
+          onError={() => setLoadFailed(true)}
+          src={assetUrl(source.media)}
+        >
+          Твой браузер не поддерживает воспроизведение видео.
+        </video>
+      )}
+      {source.kind === "audio" && (
+        <audio
+          key={attempt}
+          className="exam-source-media"
+          controls
+          preload="metadata"
+          aria-label="Аудио «Oficina de conserto e troca»"
+          onError={() => setLoadFailed(true)}
+          src={assetUrl(source.media)}
+        >
+          Твой браузер не поддерживает воспроизведение аудио.
+        </audio>
+      )}
+      {loadFailed && (
+        <div className="exam-source-error" role="alert">
+          <span>Материал не загрузился. Попробуй ещё раз.</span>
+          <button type="button" className="exam-source-retry" onClick={retry}>
+            Повторить загрузку
+          </button>
+        </div>
+      )}
+      {source.kind === "text" ? (
+        <p className="exam-source-text" lang="pt-BR">{source.text}</p>
+      ) : (
+        <details className="exam-transcript">
+          <summary>Открыть текст материала</summary>
+          <p lang="pt-BR">{source.transcript}</p>
+        </details>
+      )}
+      <p className="exam-source-origin">{source.origin}</p>
+    </section>
+  );
+}
 
 const LESSON_BY_TASK: Record<string, string> = {
   video: "familia",
@@ -79,6 +147,7 @@ export function Exam() {
             <strong>Задание</strong>
             <p lang="pt-BR">{task.prompt}</p>
           </div>
+          <ExamSource key={task.id} source={task.source as ExamSourceData} />
           <details className="exam-help">
             <summary>Подсказка по-русски</summary>
             <p>{task.help}</p>
@@ -123,7 +192,7 @@ export function Exam() {
           {exam.oral.map((topic, index) => (
             <article className="exam-oral-card" key={topic.title}>
               <div className="exam-oral-photo">
-                <img src={`/assets/lessons/${topic.image}.webp`} alt="" loading="lazy" width="960" height="540" />
+                <img src={assetUrl(`assets/lessons/${topic.image}.webp`)} alt="" loading="lazy" width="960" height="540" />
                 <span>0{index + 1}</span>
               </div>
               <div className="exam-oral-copy">

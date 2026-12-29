@@ -8,6 +8,12 @@ import {
 } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { request, session } from "./api";
+import { packCourse, unpackCourse } from "./course-storage";
+
+async function loadProgress() {
+  const data = await request<{ state: Learner | null; revision: number }>("/api/progress");
+  return { ...data, state: data.state ? await unpackCourse(data.state) : null };
+}
 import type { Learner } from "./types";
 import {
   classifySaveError,
@@ -81,8 +87,7 @@ export function LearnerProvider({ children }: { children: ReactNode }) {
   }, [auth.data?.user?.id]);
   const progress = useQuery({
     queryKey: ["progress", auth.data?.user?.id],
-    queryFn: () =>
-      request<{ state: Learner | null; revision: number }>("/api/progress"),
+    queryFn: loadProgress,
     enabled: !!auth.data?.user && !auth.data?.recovery,
     retry: false,
     refetchOnWindowFocus: false,
@@ -110,9 +115,11 @@ export function LearnerProvider({ children }: { children: ReactNode }) {
     const controller = new AbortController();
     abort.current = controller;
     try {
+      const state = await packCourse(snapshot);
+      if (gen !== generation.current || controller.signal.aborted) return;
       const result = await request<{ revision: number }>("/api/progress", {
         method: "PUT",
-        body: { state: snapshot, revision: revision.current },
+        body: { state, revision: revision.current },
         signal: controller.signal,
       });
       if (gen !== generation.current) return;
@@ -186,9 +193,7 @@ export function LearnerProvider({ children }: { children: ReactNode }) {
     setSaveBlocked(true);
     setReloading(true);
     try {
-      const data = await request<{ state: Learner | null; revision: number }>(
-        "/api/progress",
-      );
+      const data = await loadProgress();
       if (gen !== generation.current) return;
       const next = data.state || emptyLearner();
       revision.current = data.revision;

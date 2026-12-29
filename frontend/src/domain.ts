@@ -113,6 +113,7 @@ export function due(u: Learner, lessons: LessonRef[]) {
 export function nextLesson(u: Learner, lessons: LessonRef[]) {
   return (
     lessons.find((l) => l.id === u.v2?.current && !complete(u, l)) ||
+    lessons.find(l => l.content && l.prerequisite === u.v2?.current && !complete(u, l)) ||
     lessons.find((l) => l.id === u.currentLesson && !complete(u, l)) ||
     lessons.find((l) => !complete(u, l)) ||
     lessons[0]

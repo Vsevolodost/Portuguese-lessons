@@ -54,6 +54,13 @@ beforeEach(() => {
 afterEach(() => cleanup());
 
 describe("Progress learning summary and weekly rhythm", () => {
+  it("counts only nonempty exam drafts and offers a spoken stage check", () => {
+    store.user.examDraft = { video: "Texto", audio: "  ", unrelated: "text" };
+    renderProgress();
+    expect(screen.getByText(/с черновиком — 1 из 4/)).toBeTruthy();
+    expect(screen.getByText("Проверить себя вслух")).toBeTruthy();
+    expect(screen.getByText(/Поздоровайся с новым соседом/)).toBeTruthy();
+  });
   it("renders the summary cards and seven-day rhythm from the saved answers", () => {
     renderProgress();
     expect(screen.getByText("Твои результаты")).toBeTruthy();

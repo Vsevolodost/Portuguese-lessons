@@ -174,7 +174,20 @@ export type Learner = {
   };
   [key: string]: any;
 };
+export type UnitContent = {
+  id: string;
+  phrases: string[][];
+  rule: string;
+  text: string;
+  translation: string;
+  question: string;
+  options: string[];
+  prompt: string;
+  model: string;
+  oral: string;
+};
 export type LessonRef = {
+  content?: UnitContent;
   id: string;
   unitId?: string;
   title: string;

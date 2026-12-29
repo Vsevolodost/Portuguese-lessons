@@ -1,0 +1,92 @@
+.exam-source {
+  display: grid;
+  gap: 12px;
+  margin: 18px 0;
+  padding: clamp(16px, 2.2vw, 22px);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+}
+
+.exam-source h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 750;
+}
+
+.exam-source-media {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  border-radius: 12px;
+  background: #10261f;
+}
+
+.exam-source audio {
+  min-height: 48px;
+}
+
+.exam-source-text,
+.exam-transcript p {
+  margin: 0;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+.exam-transcript {
+  padding-top: 2px;
+}
+
+.exam-transcript summary {
+  width: fit-content;
+  color: var(--accent);
+  font-size: 12.5px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.exam-transcript p {
+  margin-top: 10px;
+}
+
+.exam-source-origin {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.exam-source-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.exam-source-retry {
+  min-height: 36px;
+  padding: 7px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--accent);
+  font: inherit;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.exam-source-retry:focus-visible,
+.exam-transcript summary:focus-visible {
+  outline: 3px solid var(--coral);
+  outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+  .exam-source {
+    padding: 16px;
+    border-radius: 16px;
+  }
+}

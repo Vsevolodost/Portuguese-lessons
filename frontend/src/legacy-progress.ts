@@ -46,6 +46,7 @@ export type LegacyHistoryEntry = {
 // Слова, которые React-словарь показывает для урока. У первого диалогового
 // урока список words пуст, поэтому используем его части, а не теряем слова.
 export function lessonDictionaryPairs(l: LessonRef): string[][] {
+  if (l.content) return l.content.phrases;
   const f = l.legacy?.foundation,
     x = l.legacy?.expansion;
   if (f)

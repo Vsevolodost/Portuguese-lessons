@@ -28,6 +28,7 @@ import { useLearner } from "./store";
 import { aiPracticeAvailable } from "./ai-practice.ts";
 
 import { stepsFor } from "./lesson-engine";
+import { choiceOrder } from "./choice-order";
 export function Classroom() {
   const [params] = useSearchParams(),
     review = params.get("review") === "1";
@@ -56,20 +57,24 @@ export function Classroom() {
     (review
       ? user?.v2?.lessons[id]?.reviewIndex
       : user?.v2?.lessons[id]?.index) || 0;
+  const progress = user?.v2?.lessons[id];
+  const savedChoice = (review ? progress?.reviewAnswers : progress?.answers)?.[
+    steps[activeIndex]?.key || String(activeIndex)
+  ]?.value;
   const draftKey =
       (review ? "review:" : "") + (steps[activeIndex]?.key || activeIndex),
     savedDraft = user?.v2?.lessons[id]?.drafts[draftKey] || "",
     wasReloading = useRef(reloading);
   useEffect(() => {
     setText(savedDraft);
-    setPicked(null);
+    setPicked(typeof savedChoice === "number" ? savedChoice : null);
     setFeedback(null);
     window.setTimeout(() => headingRef.current?.focus(), 0);
   }, [id, review, activeIndex]);
   useEffect(() => {
     if (wasReloading.current && !reloading) {
       setText(savedDraft);
-      setPicked(null);
+      setPicked(typeof savedChoice === "number" ? savedChoice : null);
       setFeedback(null);
     }
     wasReloading.current = reloading;
@@ -169,7 +174,7 @@ export function Classroom() {
     <div className="classroom">
       <header className="classroom-header">
         <Link
-          to="/program"
+          to={lesson.content ? "/program?stage=" + lesson.level : "/program"}
           className="icon-button"
           aria-label="Выйти к занятиям"
         >
@@ -255,6 +260,9 @@ export function Classroom() {
                 </section>
               )}
               <div className="finish-actions">
+                {passed && lesson.kind === "review" && lesson.unitId?.endsWith("-8") && (
+                  <Link className="button button-secondary" to="/exam">Попробовать задания Celpe-Bras</Link>
+                )}
                 {passed && next && (
                   <Link className="button" to={"/lesson/" + next.id}>
                     Следующее занятие <ArrowRight />
@@ -281,7 +289,7 @@ export function Classroom() {
                 <Link className="button button-secondary" to={"/speak/" + id}>
                   Ответить вслух
                 </Link>
-                {aiPracticeAvailable && (
+                {aiPracticeAvailable && !lesson.content && (
                   <Link
                     className="button button-secondary"
                     to={"/conversation/" + id}
@@ -308,6 +316,12 @@ export function Classroom() {
                     {p}
                   </p>
                 ))}
+              {step.translation && (
+                <details key={index} className="lesson-help">
+                  <summary>Показать перевод</summary>
+                  <p>{step.translation}</p>
+                </details>
+              )}
               {step.listen && <Listen text={step.listen} />}
               <div
                 className={
@@ -370,7 +384,10 @@ export function Classroom() {
               )}
               {step.options && step.kind === "choice" && (
                 <div className="answer-options">
-                  {step.options.map((o, i) => (
+                  {choiceOrder(
+                    step.options,
+                    JSON.stringify([id, draftKey, review ? r?.reviewStartedAt : r?.startedAt]),
+                  ).map(({ label, index: i }, position) => (
                     <button
                       className={
                         "answer-option " +
@@ -388,8 +405,8 @@ export function Classroom() {
                         setFeedback(null);
                       }}
                     >
-                      <span>{i + 1}</span>
-                      {o}
+                      <span>{position + 1}</span>
+                      {label}
                       {feedback === true && picked === i && <Check />}
                     </button>
                   ))}
@@ -474,7 +491,7 @@ export function Classroom() {
                 </div>
               )}
               {checked && (
-                <details className="lesson-help">
+                <details key={index} className="lesson-help">
                   <summary>Нужна подсказка?</summary>
                   <p>{step.why}</p>
                   <div>
@@ -482,6 +499,7 @@ export function Classroom() {
                       lesson.legacy?.foundation?.words ||
                       lesson.legacy?.expansion?.words ||
                       lesson.legacy?.examples ||
+                      lesson.content?.phrases ||
                       []
                     ).map((w, i) => (
                       <span className="word-chip" key={i}>

@@ -1746,3 +1746,12 @@ textarea {
 .writing-comparison ul {
   padding-left: 20px;
 }
+.stage-oral-check {
+  margin-top: .65rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.stage-oral-check summary {
+  cursor: pointer;
+  font-weight: 700;
+}

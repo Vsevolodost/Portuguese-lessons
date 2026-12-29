@@ -31,6 +31,7 @@ import { buildDailyPlan } from "./daily-plan.ts";
 import { weekActivity } from "./activity.ts";
 import { nextVocabularyStatus } from "./vocabulary-schedule.ts";
 import { stageFromSlug, stageSlug } from "./course-stage.ts";
+import examData from "./data/exam.json";
 import {
   buildLegacyWordIndex,
   legacyHistoryEntries,
@@ -224,6 +225,8 @@ const indexByLesson = lessons.map((l) =>
     [
       l.title,
       l.goal,
+      l.content?.rule,
+      ...(l.content?.phrases || []).flat(),
       l.legacy?.foundation?.rule,
       l.legacy?.expansion?.rule,
       ...(l.legacy?.examples || []).flat(),
@@ -239,7 +242,8 @@ export function Program() {
   const [query, search] = useState("");
   const term = normalize(query);
   const [searchParams, setSearchParams] = useSearchParams();
-  const requestedStage = stageFromSlug(searchParams.get("stage"));
+  const stageParam = searchParams.get("stage");
+  const requestedStage = stageFromSlug(stageParam) || levels.find(l => l === stageParam);
   const [level, setLevel] = useState<Level>(requestedStage || "Старт");
   useEffect(() => {
     if (requestedStage) {
@@ -250,6 +254,15 @@ export function Program() {
   const { user } = useLearner(),
     [selected, setSelected] = useState("");
   const previewRef = useRef<HTMLElement | null>(null);
+  const tabsRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const tabs = tabsRef.current;
+    const active = tabs?.querySelector<HTMLElement>('[aria-selected="true"]');
+    if (!tabs || !active) return;
+    const offset = active.getBoundingClientRect().left - tabs.getBoundingClientRect().left;
+    if (offset < 0 || offset + active.offsetWidth > tabs.clientWidth)
+      tabs.scrollLeft += offset - (tabs.clientWidth - active.offsetWidth) / 2;
+  }, [level, term]);
   useEffect(() => {
     if (selected) previewRef.current?.scrollIntoView({ block: "start" });
   }, [selected]);
@@ -284,6 +297,7 @@ export function Program() {
       {!term && (
         <div
           className="level-tabs"
+          ref={tabsRef}
           role="tablist"
           aria-label="Ступени программы"
         >
@@ -297,7 +311,7 @@ export function Program() {
                 onClick={() => {
                   setLevel(l);
                   setSelected("");
-                  const slug = stageSlug(l);
+                  const slug = stageSlug(l) || l;
                   if (slug) setSearchParams({ stage: slug }, { replace: true });
                 }}
               >
@@ -358,9 +372,9 @@ export function Program() {
           <h2>{chosen.title}</h2>
           <p>{chosen.goal}</p>
           <p>
-            {chosen.legacy?.foundation?.rule || chosen.legacy?.expansion?.rule}
+            {chosen.legacy?.foundation?.rule || chosen.legacy?.expansion?.rule || chosen.content?.rule}
           </p>
-          {chosen.legacy?.examples.map(([pt, ru]) => (
+          {(chosen.legacy?.examples || chosen.content?.phrases)?.map(([pt, ru]) => (
             <div className="example-row" key={pt}>
               <Listen small text={pt} />
               <div>
@@ -550,6 +564,15 @@ export function Dictionary() {
     </>
   );
 }
+const oralChecks: Record<string, string> = {
+  "Старт": "Поздоровайся с новым соседом, назови себя и попроси повторить его имя.",
+  "Первые фразы": "Расскажи, откуда ты и где сейчас живёшь. Спроси собеседника о его городе.",
+  "Повседневная жизнь": "Позови друга на обед. Скажи, кто придёт, что вы любите есть и во сколько встречаетесь.",
+  "Самостоятельность": "Закажи в кафе два блюда. Уточни цену и спроси, можно ли оплатить через Pix.",
+  "Истории и планы": "Объясни другу, почему вчера не получилось встретиться. Предложи другое время и место.",
+  "Связная речь": "Предложи соседям изменить двор. Обоснуй предложение и ответь на возражение о стоимости.",
+};
+
 export function Progress() {
   const { user } = useLearner();
   if (!user) return null;
@@ -557,6 +580,9 @@ export function Progress() {
     metrics = buildLearningMetrics(user, lessons, vocabulary),
     week = weekActivity(user),
     done = metrics.completed,
+    startedTasks = examData.tasks.filter(task =>
+      String(user.examDraft?.[task.id] || "").trim(),
+    ).length,
     history = legacyHistoryEntries(user),
     personalCount = legacyPersonalWords(user, legacyWords).length,
     percent = (value: number | null) =>
@@ -679,6 +705,16 @@ export function Progress() {
                 <span className="stage-accuracy">
                   точность {percent(stage.accuracy)}
                 </span>
+                {oralChecks[stage.stage] && (
+                  <details className="stage-oral-check">
+                    <summary>Проверить себя вслух</summary>
+                    <p>{oralChecks[stage.stage]}</p>
+                    <p>Получилось без подсказки? Представь, что собеседник переспросил. Повтори главную мысль другими словами.</p>
+                    {stage.stage === "Связная речь" && (
+                      <Link className="text-link" to="/exam">К заданиям Celpe-Bras</Link>
+                    )}
+                  </details>
+                )}
               </div>
             ))}
           </div>
@@ -691,6 +727,14 @@ export function Progress() {
           следующего. Автоматический план повторов есть у занятий, завершённых
           в новом интерфейсе. Это не оценка CEFR и не сертификат.
         </p>
+      </section>
+      <section className="reading-panel" aria-labelledby="exam-progress-title">
+        <h2 id="exam-progress-title">Практика Celpe-Bras</h2>
+        <p>Письменные задания с черновиком — {startedTasks} из {examData.tasks.length}.</p>
+        <p>{startedTasks === examData.tasks.length
+          ? "Проверь, кому адресован каждый текст, чего ты просишь и какие факты из материала использовал. Затем обсуди устную тему без подсказок."
+          : "Начни с одного материала. Передай основные факты своими словами и сверь ответ с чек-листом."}</p>
+        <Link className="text-link" to="/exam">Открыть тренажёр Celpe-Bras</Link>
       </section>
       <section className="week-rhythm" aria-labelledby="week-rhythm-title">
         <div className="week-rhythm-head">
@@ -823,12 +867,11 @@ export function About() {
       <section className="reading-panel">
         <h2>Открытый учебный проект</h2>
         <p>
-          Программа расширяется постепенно. Доступные 52 занятия сгруппированы
-          по содержательным ступеням: «Старт», «Первые фразы», «Повседневная
-          жизнь», «Самостоятельность», «Истории и планы» и «Связная речь». Это
-          тематические разделы, а не оценка уровня CEFR. План будущих уровней
-          A1–C2 хранится отдельно и не считается готовыми уроками. Прогресс в
-          занятиях не является сертификатом CEFR или Celpe-Bras.
+          Начни с 52 вводных занятий или выбери тему в программе. Дальше доступны
+          48 модулей от A1 до C2. В каждом есть фразы, грамматика, аудирование,
+          чтение, письмо и разговорная практика. Обозначения уровней помогают выбрать
+          материал. Для оценки готовности к Celpe-Bras попробуй задания тренажёра
+          и обсуди свои ответы с преподавателем.
         </p>
         <h2>Аудио</h2>
         <p>

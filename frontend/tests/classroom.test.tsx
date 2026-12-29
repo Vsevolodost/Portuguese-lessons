@@ -87,6 +87,27 @@ beforeEach(() => {
 });
 afterEach(() => cleanup());
 
+it("checks and restores the original option id after shuffling", () => {
+  const original = mocks.steps;
+  try {
+    mocks.steps = [{ kind: "choice", key: "k", title: "Приветствие", options: ["Olá", "Até logo", "Tchau"], correct: 0 }] as any;
+    mocks.store.update.mockImplementation(fn => fn(mocks.store.user));
+    const view = render(classroomTree());
+    const option = screen.getByRole("button", { name: /Olá/ });
+    const label = option.textContent;
+    fireEvent.click(option);
+    fireEvent.click(screen.getByRole("button", { name: "Проверить" }));
+    expect(mocks.store.user.v2.lessons.oi.answers.k).toMatchObject({ value: 0, correct: true });
+    view.unmount();
+    render(classroomTree());
+    const restored = screen.getByRole("button", { name: /Olá/ });
+    expect(restored.textContent).toBe(label);
+    expect(restored.classList.contains("selected")).toBe(true);
+  } finally {
+    mocks.steps = original;
+  }
+});
+
 describe("Classroom draft synchronization around reload", () => {
   it("keeps local typing until a reload actually finishes, then replaces it with the stored draft", () => {
     const view = render(classroomTree());

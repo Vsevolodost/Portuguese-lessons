@@ -22,6 +22,6 @@
 
 22.12.2026: главное hero-фото с Христом-Искупителем заменено новым реальным снимком, присланным владельцем (вид со спины на статую и залив); файл `cristo-redentor.jpg` обновлён. Автор/лицензия не указаны.
 
-## Иллюстрации маршрутов (26.12.2026)
+## Иллюстрации маршрутов (29.12.2026)
 
-Блок «Маршруты Bora» теперь использует восемь оригинальных иллюстраций из `../routes/` (`oi.webp`, `cafe.webp`, `familia.webp`, `compras.webp`, `numeros.webp`, `gostar.webp`, `origem.webp`, `opiniao.webp`). Серия создана для Bora в едином редакционном стиле; сторонних авторов и лицензий нет. Прежние фото `copacabana.jpg`, `cafe.jpg`, `pelourinho.jpg`, `saopaulo.jpg`, `feijoada.jpg`, `brasil-ilustracao.jpg`, `brasilia.jpg` и `iguacu.jpg` остаются в архиве в этой папке и в маршрутах больше не показываются. Их авторы и лицензии перечислены выше.
+Шесть обложек Bora созданы с помощью генеративной модели (oi, origem, familia, compras, historias, opiniao). В каталоге ../routes/ также сохранены cafe, numeros и gostar для галереи. Прежние фото `copacabana.jpg`, `cafe.jpg`, `pelourinho.jpg`, `saopaulo.jpg`, `feijoada.jpg`, `brasil-ilustracao.jpg`, `brasilia.jpg` и `iguacu.jpg` остаются в архиве в этой папке и в маршрутах больше не показываются. Их авторы и лицензии перечислены выше.

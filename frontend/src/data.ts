@@ -1,3 +1,6 @@
+import basic from "./data/units-a.json";
+import intermediate from "./data/units-b.json";
+import advanced from "./data/units-c.json";
 import rawLegacy from "./data/legacy.json";
 import rawCurriculum from "./data/curriculum.json";
 import rawPacks from "./data/packs.json";
@@ -32,22 +35,24 @@ const kinds = [
   ["writing", "Пишу по ситуации"],
   ["review", "Закрепляю и общаюсь"],
 ];
-for (const u of units)
-  if (u.pack)
-    for (const [kind, title] of kinds)
-      lessons.push({
-        id: u.id + "-" + kind,
-        unitId: u.id,
-        title: title + ": " + u.titleRu,
-        level: u.level,
-        kind,
-        goal: u.pack.overview,
-        pack: u.pack,
-        prerequisite: u.prerequisite_unit || undefined,
-        minutes: 20,
-      });
+const materials = [...basic, ...intermediate, ...advanced];
+for (const u of units) {
+  const content = materials.find(item => item.id === u.id);
+  if (!content) throw new Error("Missing module " + u.id);
+  const goals = [
+    u.goals[0], u.goals[1] || u.goals[0], "Узнай на слух, что говорят собеседники.",
+    content.question, content.prompt, content.oral,
+  ];
+  kinds.forEach(([kind, title], index) => {
+    lessons.push({
+      id: u.id + "-" + kind, unitId: u.id, content,
+      title: title + ": " + u.titleRu,
+      level: u.level, kind, goal: goals[index],
+      prerequisite: lessons[lessons.length - 1].id,
+      minutes: [7, 9, 8, 10, 15, 12][index],
+    });
+  });
+}
 export const byId = (id: string) => lessons.find((l) => l.id === id);
-// Только реально присутствующие в lessons ступени: будущие утверждённые packs
-// автоматически добавят свои уровни во вкладки Program и словарь.
 export const levels: Level[] = [...new Set(lessons.map((l) => l.level))];
 export const knownAudio: Record<string, string> = {};

@@ -1,5 +1,7 @@
+import { moduleSteps } from "./module-steps";
 import { byId } from "./data";
-type Step = {
+export type Step = {
+  translation?: string;
   key?: string;
   kind:
     | "words"
@@ -23,7 +25,9 @@ type Step = {
   image?: string;
 };
 export function stepsFor(id: string): Step[] {
-  const l = byId(id)?.legacy;
+  const lesson = byId(id);
+  if (lesson?.content) return moduleSteps(lesson.content, lesson.kind);
+  const l = lesson?.legacy;
   if (!l) return [];
   const f = l.foundation;
   const checks = (f?.tests || []).map(

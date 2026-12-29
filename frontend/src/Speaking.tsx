@@ -173,8 +173,17 @@ function Round({ id }: { id: string }) {
   const [show, reveal] = useState(false),
     [result, setResult] = useState("");
   const [help, hint] = useState(false);
-  const lesson = byId(id),
-    scene = scenes[id as keyof typeof scenes];
+  const lesson = byId(id), unit = lesson?.content;
+  const turn = lesson?.kind === "grammar" || lesson?.kind === "reading" ? 2 : 0;
+  const free = lesson?.kind === "review";
+  const scene = unit ? {
+    cue: free ? "" : unit.phrases[turn][0],
+    cueRu: free ? "Попробуй ответить без опоры на текст." : unit.phrases[turn][1],
+    task: free ? unit.oral : "Ответь собеседнику своими словами. Продолжи диалог.",
+    answer: unit.phrases[turn + 1][0],
+    answerRu: unit.phrases[turn + 1][1],
+    tip: unit.rule,
+  } : scenes[id as keyof typeof scenes];
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [show, result]);
@@ -250,7 +259,7 @@ function Round({ id }: { id: string }) {
             ) : (
               <p>{scene.cueRu}</p>
             )}
-            <h2>{show ? "Пример ответа" : scene.task}</h2>
+            <h2>{show ? free ? "Полезная фраза из диалога" : "Пример ответа" : scene.task}</h2>
             {!show && (
               <button
                 className="text-link"
@@ -270,7 +279,8 @@ function Round({ id }: { id: string }) {
                 </div>
                 <p>{scene.answerRu}</p>
                 <p>{scene.tip}</p>
-                <b>Как получилось?</b>
+                <b>Удалось передать смысл без подсказки?</b>
+                <p>Сравни свой ответ с примером. Можно сказать иначе. Проверь, что ответил на вопрос и произнёс ключевые слова разборчиво.</p>
                 <div className="studio-actions">
                   <button className="button" onClick={() => rate(true)}>
                     <Check />

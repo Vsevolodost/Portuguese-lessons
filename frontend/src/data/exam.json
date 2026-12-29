@@ -20,7 +20,13 @@
         "Переданы польза проекта и конкретные потребности.",
         "Указаны место и время встречи из видео.",
         "Текст связный; факты не противоречат материалу."
-      ]
+      ],
+      "source": {
+        "kind": "video",
+        "media": "assets/exam/praca.mp4",
+        "transcript": "No bairro fictício Vila Esperança, os moradores decidiram recuperar uma praça que estava pouco utilizada. Antes, o espaço tinha pouca iluminação e quase nenhum banco. Muitas famílias passavam pelo local, mas não permaneciam ali. No início deste ano, uma associação organizou encontros para ouvir crianças, jovens e pessoas idosas. A prioridade escolhida foi criar um espaço de convivência, e não apenas uma área bonita para fotografar. Aos sábados, voluntários passaram a cuidar das plantas e a organizar rodas de leitura. Uma pequena feira de troca de livros começou a funcionar uma vez por mês. Segundo a associação, o movimento aproximou vizinhos que antes não se conheciam. As crianças ganharam atividades gratuitas, e os idosos passaram a participar de caminhadas em grupo. Ainda existem dificuldades. Faltam iluminação adequada, acesso mais fácil para cadeiras de rodas e recursos para manter o jardim. A associação vai realizar uma reunião aberta no centro comunitário, na próxima quinta-feira, às dezenove horas. O objetivo é reunir sugestões e pedir apoio à prefeitura. Todos podem participar, mesmo quem não pode trabalhar como voluntário. A experiência mostra que cuidar de um espaço público também pode fortalecer as relações entre as pessoas.",
+        "origin": "Учебный материал Bora · вымышленная ситуация"
+      }
     },
     {
       "id": "audio",
@@ -34,7 +40,13 @@
         "Верно объяснены стоимость и инструменты.",
         "Переданы время, место, запись и что можно принести.",
         "Сообщение понятно без повторения всего аудио."
-      ]
+      ],
+      "source": {
+        "kind": "audio",
+        "media": "assets/exam/oficina.mp3",
+        "transcript": "Bom dia! A biblioteca comunitária do bairro fictício Jardim do Sol vai receber, neste sábado, uma oficina gratuita de pequenos consertos. A atividade começa às nove da manhã e termina ao meio-dia. A proposta é ensinar cuidados básicos com roupas e objetos do cotidiano, para que eles possam ser usados por mais tempo. Não haverá reparos em equipamentos elétricos. Quem quiser participar deve fazer a inscrição até sexta-feira, pelo telefone da biblioteca ou pessoalmente na recepção. As vagas são limitadas a vinte pessoas. Não é necessário ter experiência. Os participantes podem levar uma peça de roupa ou um objeto pequeno, limpo e fácil de transportar. Ferramentas simples serão fornecidas pela equipe. Crianças podem acompanhar os responsáveis, mas as atividades com ferramentas serão realizadas apenas por adultos. No mesmo dia, haverá uma mesa de troca de livros e materiais escolares em bom estado. A troca é opcional: ninguém precisa levar um livro para entrar na oficina. A biblioteca fica na Rua das Flores, número quarenta, ao lado da escola municipal. Se chover, a programação será mantida no salão coberto. O objetivo é reduzir o desperdício e incentivar a troca de conhecimentos entre vizinhos. Mais informações estão no mural da biblioteca.",
+        "origin": "Учебный материал Bora · вымышленная ситуация"
+      }
     },
     {
       "id": "reading1",
@@ -48,7 +60,12 @@
         "Показана общественная польза библиотеки.",
         "Не запрашиваются деньги, которых кампания не собирает.",
         "Предложена конкретная помощь с опорой на исходный текст."
-      ]
+      ],
+      "source": {
+        "kind": "text",
+        "text": "A biblioteca comunitária Caminhos, criada por moradores de um bairro fictício, recebe cerca de oitenta visitantes por semana. Além do empréstimo de livros, oferece rodas de leitura e ajuda para preencher formulários na internet. O espaço funciona em uma sala emprestada e depende do trabalho de voluntários. Nos últimos meses, aumentou a procura por atividades para adultos que voltaram a estudar. A equipe deseja ampliar o horário de atendimento e organizar encontros de escrita às quartas-feiras à noite. Para isso, precisa de dois computadores em bom estado e de pessoas que possam colaborar duas horas por semana. A biblioteca aceita livros de literatura, mas pede que não sejam enviados materiais danificados nem coleções escolares muito antigas. Doações de dinheiro não fazem parte desta campanha. A coordenação prefere receber equipamentos e trabalho voluntário. Os interessados podem conversar com a equipe aos sábados, das dez às doze horas. Uma reunião com comerciantes do bairro está prevista para o próximo mês. A proposta é criar uma rede de apoio duradoura, em vez de organizar apenas uma ação pontual.",
+        "origin": "Учебный текст Bora · вымышленная ситуация"
+      }
     },
     {
       "id": "reading2",
@@ -62,7 +79,12 @@
         "Обсуждены минимум два аргумента исходного текста.",
         "Предложена мера, учитывающая разные группы людей.",
         "Текст связан логически, а не составлен из отдельных фраз."
-      ]
+      ],
+      "source": {
+        "kind": "text",
+        "text": "Para algumas pessoas, usar a bicicleta depende apenas de vontade. Para outras, depende das condições da cidade. Um levantamento fictício feito por uma associação de bairro ouviu moradores que desejam pedalar, mas ainda usam carro ou ônibus. Entre as dificuldades citadas estão a falta de locais seguros para estacionar bicicletas, a iluminação insuficiente e a ausência de conexão entre ciclovias. Nem todos podem substituir completamente outros meios de transporte. Há pessoas que trabalham longe, carregam materiais pesados ou têm limitações de mobilidade. Por isso, a associação propõe combinar bicicleta e transporte público, em vez de apresentar uma solução única para todos. Também defende ações educativas para motoristas e ciclistas. Um comerciante argumenta que retirar vagas de estacionamento prejudicaria as lojas. Uma moradora responde que ruas mais seguras podem atrair novos clientes a pé ou de bicicleta. A discussão continua aberta: quais mudanças deveriam ser feitas primeiro e como ouvir os diferentes grupos?",
+        "origin": "Учебный текст Bora · вымышленная ситуация"
+      }
     }
   ],
   "oral": [
