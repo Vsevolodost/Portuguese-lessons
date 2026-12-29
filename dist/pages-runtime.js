@@ -49,8 +49,8 @@
       return { user: result.data.user, csrf: 'supabase-bearer', recovery: false };
     }
     if (action === 'register') {
-      if (typeof body.password !== 'string' || body.password.length < 12 || body.password.length > 128)
-        throw fail(400, 'Придумай пароль от 12 до 128 символов.');
+      if (typeof body.password !== 'string' || body.password.length < 6 || body.password.length > 128)
+        throw fail(400, 'Придумай пароль от 6 до 128 символов.');
       const result = await client.auth.signUp({ email: body.email, password: body.password,
         options: { emailRedirectTo: root } });
       if (result.error) throw authError(result.error);
@@ -82,8 +82,8 @@
     }
     if (action === 'password') {
       if (!recovery) throw fail(403, 'Сначала запроси письмо восстановления.');
-      if (typeof body.password !== 'string' || body.password.length < 12 || body.password.length > 128)
-        throw fail(400, 'Придумай пароль от 12 до 128 символов.');
+      if (typeof body.password !== 'string' || body.password.length < 6 || body.password.length > 128)
+        throw fail(400, 'Придумай пароль от 6 до 128 символов.');
       const result = await client.auth.updateUser({ password: body.password });
       if (result.error) throw fail(400, 'Не удалось изменить пароль. Запроси новое письмо.');
       const signedOut = await client.auth.signOut({ scope: 'global' });

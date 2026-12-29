@@ -51,7 +51,7 @@ function rewrite(folder) {
         text = text.replace(injected, injected + '<link rel="icon" type="image/webp" href="' + base + 'assets/brazil-flag.webp"><script src="' + base + 'supabase-vendor.js"></script><script src="' + base + 'pages-config.js"></script><script src="' + base + 'pages-runtime.js"></script>');
       }
     }
-    if (entry.name === 'index.html') text = text.replace('pages-runtime.js', 'pages-runtime.js?v=map2-ai1');
+    if (entry.name === 'index.html') text = text.replace('pages-runtime.js', 'pages-runtime.js?v=password-min-6');
     fs.writeFileSync(file, text);
   }
 }
